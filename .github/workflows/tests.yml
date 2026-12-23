@@ -1,0 +1,27 @@
+name: PatchPilot checks
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test repairs, approval and public packaging
+        run: python -B -m unittest discover -s tests -v
+      - name: Run all offline exercises
+        run: python -B run.py --all --report review.html
+      - name: Check the two-file Parcel Shop proposal
+        run: python -B run.py --project parcel_shop
