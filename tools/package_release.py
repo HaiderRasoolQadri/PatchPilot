@@ -19,7 +19,7 @@ PUBLIC_FILES = (
     "examples/projects/parcel_shop/shop/delivery.py", "examples/projects/parcel_shop/shop/discounts.py",
     "examples/projects/parcel_shop/tests/test_checkout.py", "examples/projects/parcel_shop/tests/test_holdout.py",
     "web/dashboard.html", "web/desk.js", "web/review.js", "web/theme.css",
-    "docs/GUIDE.md", "docs/DEMO.md",
+    "docs/GUIDE.md", "docs/DEMO.md", "docs/CODEMAP.md",
     "docs/images/model-comparison.png", "docs/reports/Model-Comparison.html",
     "docs/images/practical.png", "docs/reports/practical.json", "docs/reports/Practical-Review.html",
     "docs/images/workbench.png", "docs/images/benchmark.png",

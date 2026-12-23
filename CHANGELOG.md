@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Linked every public file to a one-line explanation in the [file guide](docs/CODEMAP.md).
 - Added the MIT license to the repository and both public export formats.
 - Reorganized the README around a two-minute checkout demonstration, with links to recorded results, scope and approval rules.
 - Added a local source folder export with the same public files as the release ZIP. Added checks for private files, Git exclusions and preservation of existing exports.

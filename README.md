@@ -4,7 +4,7 @@
 
 How much can I trust a fix from a small local model that has only seen a few examples? I built PatchPilot to check each suggestion against separate tests and keep the final decision with the developer. I chose Qwen 2.5 3B for local experiments and developed the implementation, tests and documentation with Codex assistance.
 
-[MIT license](LICENSE) · [Two-minute demo](docs/DEMO.md) · [Try your own project](docs/PROJECTS.md) · [User guide](docs/GUIDE.md) · [Approval policy](AGENTS.md) · [Changelog](CHANGELOG.md)
+[MIT license](LICENSE) · [Two-minute demo](docs/DEMO.md) · [Try your own project](docs/PROJECTS.md) · [User guide](docs/GUIDE.md) · [File guide](docs/CODEMAP.md) · [Approval policy](AGENTS.md) · [Changelog](CHANGELOG.md)
 
 ## Quick start
 
