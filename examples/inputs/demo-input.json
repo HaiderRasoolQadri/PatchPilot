@@ -1,0 +1,37 @@
+{
+  "source": "def can_vote(age):\n    return age > 18\n",
+  "checks": [
+    [
+      [
+        17
+      ],
+      false
+    ],
+    [
+      [
+        18
+      ],
+      true
+    ],
+    [
+      [
+        21
+      ],
+      true
+    ]
+  ],
+  "holdout": [
+    [
+      [
+        12
+      ],
+      false
+    ],
+    [
+      [
+        30
+      ],
+      true
+    ]
+  ]
+}

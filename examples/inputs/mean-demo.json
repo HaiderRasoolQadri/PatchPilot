@@ -1,0 +1,11 @@
+{
+  "source": "def average(values):\n    return sum(values)\n",
+  "goal": "Return the arithmetic mean as a float for a nonempty list.",
+  "checks": [
+    [[[2, 3]], 2.5],
+    [[[4]], 4.0]
+  ],
+  "holdout": [
+    [[[7, 21, 56]], 28.0]
+  ]
+}
