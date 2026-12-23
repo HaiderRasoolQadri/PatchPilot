@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PatchPilot · Python repair lab</title>
+<style>/* A self-contained workbench for live sessions and portable reports. */
+:root{--paper:#f5f6fa;--ink:#1c2334;--line:#e0e3ec;--dim:#616b80;--accent:#5541d9;--soft:#f1efff;--good:#097455;--bad:#ba3645;--mono:"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button,select,input,textarea{color:inherit;font:inherit}
+button,select{background:white;border:1px solid #d8dce7;border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.45;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+button:hover,select:hover{border-color:#a9a0ee;background:#f6f5ff}
+button:disabled,select:disabled{opacity:.55;cursor:wait}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #a695ff;outline-offset:2px}
+.primary{color:white;background:var(--accent);border-color:var(--accent);box-shadow:0 2px 4px #4228c327}
+.primary:hover{background:#4230bc;border-color:#4230bc}
+#compare,.new,#explain,.outline{color:var(--accent)}
+#compare,.new{background:var(--soft);border-color:#dcd7ff}
+#compare:hover,.new:hover{background:#e6e2ff}
+h1,h2,p,pre{margin:0}
+h1{font-size:clamp(25px,2.3vw,33px);line-height:1.24;letter-spacing:-1.25px;font-weight:700;overflow-wrap:anywhere}
+h2{font-size:15px;letter-spacing:-.25px;font-weight:650}
+p,.fine,small{color:var(--dim);overflow-wrap:anywhere}
+code,pre,textarea{font-family:var(--mono)}
+small,.fine{font-size:12px}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,main{width:min(1520px,95%);margin:auto}
+.bar,.inline,.right,nav,.brand,.spread,.headline,#tools,.pill,.badge,#score,.sideTitle{display:flex;align-items:center;gap:10px}
+.bar{min-height:68px;gap:4vw}
+.brand{font-size:22px;letter-spacing:-1px;font-weight:750}
+nav{gap:20px;align-self:stretch}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--dim);padding:4px 5px 0;font-size:14px}
+nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+nav button:hover{background:none;color:var(--accent)}
+.right{margin-left:auto;gap:18px}
+.pill{font-size:12px;gap:7px;font-weight:550;color:var(--dim);overflow-wrap:anywhere}
+.pill:before,.dot{content:"";width:7px;height:7px;background:#c2c7d4;border-radius:50%;display:inline-block;flex:none}
+.ready:before,.dot.verified,.dot.clean{background:#12ac7b;box-shadow:0 0 0 3px #ebfaf4}
+.dot.unresolved,.dot.rejected,.dot.partial{background:#df8a20}
+.missing:before{background:#e49a2f}
+main{padding:26px 0 20px}
+.spread{justify-content:space-between;flex-wrap:wrap}
+.inline,#tools,.headline{flex-wrap:wrap;gap:8px;min-width:0}
+.card,dialog{border:1px solid var(--line);background:white;border-radius:14px;box-shadow:0 2px 5px #23305404;min-width:0}
+.workspace{display:grid;grid-template-columns:212px minmax(0,1fr);gap:25px;align-items:start}
+.library{padding:17px 12px 12px}
+.library .spread{margin:0 6px 14px}
+.count,.filetag{font:600 11px var(--mono);border-radius:5px;color:#586177;background:#eff1f7;padding:3px 6px}
+.new{width:100%;margin-bottom:13px}
+.case{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;padding:10px 9px;background:none;margin:2px 0;color:#465168;font-weight:500;overflow-wrap:anywhere}
+.case small{font:12px var(--mono);color:#8992a4}
+.case .dot{margin-left:auto}
+.case[aria-pressed=true]{color:var(--accent);background:var(--soft);font-weight:650}
+.case[aria-pressed=true] small{color:var(--accent)}
+.asideEnd{padding-top:12px;margin-top:13px;border-top:1px solid var(--line)}
+#export{border:none;color:var(--dim);width:100%}
+.stage,.review,.side{min-width:0}
+.title{gap:14px}
+.kicker{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.headline{gap:12px}
+.badge,#score{display:inline-flex;font-size:12px;font-weight:650;padding:4px 9px;border-radius:7px;gap:5px;white-space:nowrap}
+.verified,.clean,.pass{color:var(--good);background:#e3f7ed}
+.rejected,.unresolved,.partial{color:#915111;background:#fff0d6}
+.fail{color:var(--bad);background:#ffedf0}
+#description,.wide>p{margin-top:7px}
+#summary,#totals{margin:20px 0}
+.numbers,.pairs{display:grid;gap:12px}
+.numbers{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{display:flex;flex-direction:column;align-items:start;position:relative;padding:14px 17px;gap:6px;overflow:hidden}
+.metric strong{font-size:24px;line-height:1.2;font-weight:650;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.metric small{font-weight:550}
+.metric svg{width:18px;height:18px;position:absolute;right:15px;top:15px;color:var(--accent)}
+.metric:nth-child(1) svg{color:#d66d33}
+.metric:nth-child(3) svg{color:var(--good)}
+.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair{display:block;padding:14px 16px;text-align:left;width:100%;font-size:14px;overflow-wrap:anywhere}
+.pair[aria-pressed=true]{border-color:#7563e8;box-shadow:inset 0 0 0 1px #7563e8;background:#faf9ff}
+.pair .numbers{margin-top:10px;gap:5px}
+.pair .metric{border:none;background:none;box-shadow:none;border-radius:0;padding:0;gap:2px}
+.pair .metric strong{font-size:18px}
+.pair small{font-weight:500}
+.pair p{font-weight:400;margin-top:8px}
+#summary .fine{display:block;margin-top:8px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,29%);gap:17px;align-items:start}
+.review,.side{display:grid;gap:16px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.panelhead,.panelend{padding:13px 16px}
+.panelhead code{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.filetag{background:#e8efff;color:#375ba0}
+.panelend{font-size:12px;color:var(--dim);min-height:49px;padding:10px 16px;overflow-wrap:anywhere}
+.tiny{font-size:12px;padding:5px 9px}
+#patch{color:var(--accent);border-color:#cfc9f9}
+#code{background:#161c30;color:#eef0ff;padding:15px 0;line-height:1.95;font-size:13px;overflow:auto;tab-size:4;max-height:420px}
+#code>span{display:block;width:max-content;min-width:100%;padding-right:18px}
+#code i{width:43px;display:inline-block;font-style:normal;text-align:right;color:#8791ad;user-select:none;padding-right:14px}
+#code em{font-style:normal;color:#b8c6e7;display:inline-block;width:20px;user-select:none}
+#code .plus{background:#133d36;color:#c4f8d9}
+#code .minus{background:#472737;color:#ffcad0}
+#code .plus em{color:#5be5a4}
+#code .minus em{color:#ff8e9e}
+#code .kw{color:#caa3ff}#code .num{color:#ffd18d}#code .doc{color:#95acc9}
+.table{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}
+td,th{border-top:1px solid #ebedf4;padding:10px 15px}
+th{font-size:12px;font-weight:600;color:var(--dim);background:#f8f9fc}
+.checks td:not(:last-child){font:12.5px var(--mono)}
+.checks,.editor{overflow:hidden}
+#tests .badge{padding:2px 7px;font-size:11px}
+.badrow td:nth-child(3){color:var(--bad)}
+#failed[aria-pressed=true]{background:#ffedf0;color:var(--bad)}
+.timeline,.note{padding:17px}
+.timeline p,.note p,#answer{font-size:13px;line-height:1.65;margin-top:6px}
+#steps{display:grid;gap:6px;margin-top:13px}
+.step{padding:10px;display:flex;width:100%;gap:11px;text-align:left;border-color:transparent;font-weight:550}
+.step[aria-pressed=true]{background:var(--soft);border-color:#d5ceff;color:#4232b2}
+.step small{display:block;font-weight:400;margin-top:2px;overflow-wrap:anywhere}
+.step .bullet{display:grid;place-items:center;border-radius:50%;font-size:12px;height:22px;width:22px;flex:none}
+.note{background:linear-gradient(145deg,#f1efff,white);border-color:#ded9fa}
+.spark{font-size:18px;color:var(--accent)}
+#explain{font-size:12px;margin-top:12px}
+#answer{overflow-wrap:anywhere}
+#answer:not(:empty){border-top:1px solid #dfdbfa;padding-top:10px;margin-top:12px}
+#feedback{border:1px solid #d4ceff;border-radius:9px;background:var(--soft);color:#453992;padding:11px 14px;margin-bottom:16px;overflow-wrap:anywhere}
+#feedback.error,#labError{color:var(--bad);background:#ffedf0;border-color:#ffd2d8}
+#feedback.busy:before{content:"";display:inline-block;border:2px solid #b0a4fc;border-top-color:var(--accent);border-radius:50%;width:12px;height:12px;vertical-align:middle;animation:spin .75s linear infinite;margin-right:9px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wide{max-width:1100px;margin:5px auto 50px}
+.wide .card.table{margin:15px 0}
+#results td{padding:13px}
+#results small{display:block;margin-top:4px}
+.guidegrid,.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.guidegrid{margin:24px 0 16px}
+.guidegrid article,.extra{padding:24px}
+.guidegrid b{color:var(--accent);font:600 13px var(--mono)}
+.guidegrid h2,.extra p,.guidegrid p,.extra button{margin-top:10px}
+footer{text-align:center;color:var(--dim);font-size:12px;padding:26px 0 4px}
+footer span{padding:0 6px}
+dialog{width:min(94%,660px);color:inherit;padding:24px;box-shadow:0 16px 90px #14142d33}
+dialog::backdrop{background:#13192c88}
+dialog h2{font-size:22px}
+dialog p,dialog .fields,dialog details{margin:12px 0}
+label,summary{font-weight:600;font-size:13px}
+summary{cursor:pointer}
+textarea{padding:12px;border:1px solid #cdd3df;width:100%;resize:vertical;min-height:72px;font-size:13px;border-radius:8px;margin-top:6px;font-weight:400;line-height:1.5;background:#f8f9fc}
+#source{background:#161c30;color:white}
+#labError:not(:empty){margin:12px 0;padding:10px}
+[hidden]{display:none!important}
+@media(max-width:1270px){.workspace{gap:16px;grid-template-columns:190px minmax(0,1fr)}.detail{gap:12px}.metric{padding:13px}.metric svg{right:9px;top:10px;width:15px}.case{padding:9px 5px;gap:7px}.pair .metric strong{font-size:16px}#tools{gap:5px}#tools>*{padding:8px}}
+@media(max-width:1120px){.workspace{grid-template-columns:minmax(0,1fr)}.library{display:flex;align-items:center;padding:8px;gap:8px}.library .spread,.case small{display:none}.new{margin:0;width:auto;flex:none}#cases{display:flex;overflow:auto;white-space:nowrap;gap:4px}.case{width:auto;padding:7px 10px;flex:none}.asideEnd{padding:0;margin:0;border:none;flex:none}.metric svg{display:none}.right{gap:10px}.bar{gap:2vw}}
+@media(max-width:880px){.detail{grid-template-columns:minmax(0,1fr)}.side{grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))}.bar{flex-wrap:wrap;gap:5px;padding-top:10px}nav{order:3;width:100%;height:44px}.library{flex-wrap:wrap}#cases{order:3;width:100%}.asideEnd{margin-left:auto}.pair .numbers{grid-template-columns:1fr 1fr}.bar,main{width:94%}main{padding-top:15px}}
+@media(max-width:600px){.side,.pairs,.fields,.guidegrid{grid-template-columns:minmax(0,1fr)}.numbers{grid-template-columns:1fr 1fr;gap:8px}.brand{font-size:18px}.brand svg{width:28px}.pill{font-size:11px;max-width:116px}.right button{padding:6px 8px;font-size:12px}.pair .numbers{grid-template-columns:repeat(4,minmax(0,1fr))}.pair small{font-size:11px}.pair .metric strong{font-size:14px}.metric strong{font-size:21px}.headline{gap:6px}.timeline,.note{padding:13px}#steps{grid-template-columns:1fr 1fr}.step{padding:6px;gap:5px}.step small{font-size:11px}nav{gap:12px}nav button{font-size:13px}td,th{padding:9px}.panelhead,.panelend{padding:11px}#code{font-size:12px}.inline{gap:5px}#code i{width:28px;padding-right:8px}.title{gap:10px}#tools>*{font-size:12px}dialog{padding:15px}#feedback{font-size:13px}.guidegrid article,.extra{padding:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.graph{padding:17px 20px}
+.barline{display:grid;align-items:center;grid-template-columns:65px minmax(0,1fr) 56px;gap:10px;margin-top:11px;font-size:13px}
+.barline strong{text-align:right;font-variant-numeric:tabular-nums}
+.barline span{color:var(--dim)}
+progress{appearance:none;height:9px;width:100%;border:0;border-radius:8px;overflow:hidden;background:#eceef5;color:var(--accent)}
+progress::-webkit-progress-bar{background:#eceef5}
+progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:8px}
+.ollama progress{--accent:#0b956f}
+.graph .fine{margin-top:10px}
+@media(max-width:480px){.pill{max-width:98px}.right{gap:5px}.brand{gap:6px}.pair{padding:11px}.right .outline{font-size:11px}.brand svg{width:23px}.brand{font-size:17px}}
+@media(max-width:365px){.bar .right{width:100%;justify-content:space-between}.pill{max-width:none}}
+
+.waiting{color:#5c38b9;background:#ece7ff}
+.reviewline{margin:14px 0 18px;font-size:13px}
+#reviewContent>p{margin:10px 0 20px}
+.reviewgrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:18px;align-items:start}
+.reviewstack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.reviewbox{padding:20px}
+.reviewbox p,.reviewbox code{display:block;margin:6px 0 12px;overflow-wrap:anywhere}
+.reviewbox p:last-child{margin-bottom:0}
+.reviewbox h2:not(:first-child){margin-top:16px}
+#reviewContent code,#reviewContent .panelhead{overflow-wrap:anywhere}
+#reviewContent .table{border-radius:12px}
+.changeSet,.fullSource{overflow:auto;background:#171e33;color:#e4edff;line-height:1.85;font-size:13px;padding:14px 0;tab-size:4}
+.changeSet>span{display:block;min-width:100%;width:max-content;padding:0 16px}
+.changeSet .add{background:#133d36;color:#c4f8d9}
+.changeSet .del{background:#472737;color:#ffcad0}
+.fullSource{padding:12px;margin:10px 0}
+#reviewContent details p{font:12px var(--mono);margin:6px 0}
+.decision label{display:block;margin:14px 0}
+.decision input[type=text],#actor{padding:9px;border:1px solid #cdd3df;border-radius:7px;width:100%;margin-top:5px}
+.decision .ack{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+#ack{flex:none;width:17px;height:17px;accent-color:var(--accent)}
+#decide,#edit,#suggest{width:100%}
+#edit,#suggest{margin-top:12px;color:var(--accent)}
+#reject,#reviewError,#revisionError{color:var(--bad)}
+#reviewError:not(:empty){margin-top:10px;font-size:13px}
+.historyentry{border-top:1px solid var(--line);padding:11px 0;font-size:13px}
+.historyentry:first-of-type{margin-top:12px}
+.historyentry p{margin:2px 0}
+@media(max-width:1070px){.bar{gap:10px}nav{gap:8px}.right{gap:7px}}
+@media(max-width:800px){.reviewgrid{grid-template-columns:minmax(0,1fr)}.reviewbox{padding:15px}}
+@media(max-width:510px){nav{gap:6px}nav button{font-size:12px;padding:2px 3px;white-space:nowrap}.reviewline{font-size:12px}}
+@media(max-width:360px){nav{gap:3px}nav button{font-size:11px}}
+
+#writeTip{border:1px solid #ddd9fc;background:linear-gradient(115deg,#efedff,#fafaff);padding:12px 16px;margin-top:14px;border-radius:11px}
+#writeTip strong{color:#3d348a;font-size:13px}
+#writeTip p{font-size:13px}
+#modelReason{padding:10px 0;border-top:1px solid #dad5f4}
+#rewrite{width:100%;margin-top:10px}
+#goal{font-family:inherit}
+.draftError{white-space:normal;overflow-wrap:anywhere;color:var(--bad)}
+.generate progress{--accent:#19718c}
+@media(max-width:600px){#writeTip{padding:10px}#tools>*{font-size:12px}}
+
+#providerBar{margin:0 0 18px;padding:11px 15px;gap:10px}
+#providerBar label{color:var(--dim);font-size:13px;font-weight:600}
+#providerBar select,#providerBar button{padding:7px 11px}
+#providerBar p{flex:1 1 285px;text-align:right}
+#providerBar.cloud{background:#fffaf1;border-color:#edd8b4}
+#providerBar.cloud p{color:#83530b}
+#providerBar select,#labProvider{max-width:100%}
+#labProvider{flex:1 1 155px}
+#compareModels{border-color:#b8aff5}
+.pair,.graph,.pair .spread>span{overflow-wrap:anywhere;min-width:0}
+@media(max-width:900px){#providerBar p{text-align:left}#providerBar .inline{gap:7px}}
+
+.caseGroup{color:var(--dim);font-size:10.5px;letter-spacing:1px;font-weight:700;text-transform:uppercase;margin:16px 9px 5px}
+.caseGroup:first-child{margin-top:9px}
+.presets{border:1px solid var(--line);background:var(--paper);padding:8px 12px;border-radius:9px}
+.presets label{margin-right:auto}
+#source,#revisionText{tab-size:4;white-space:pre;overflow:auto}
+#sizeHint{font-weight:400;margin-left:7px;color:var(--dim)}
+#lab details p{margin-top:6px}
+#tests td,.reviewbox td,.reviewstack td{overflow-wrap:anywhere;white-space:pre-wrap;vertical-align:top}
+#tests td{min-width:80px;max-width:350px}
+#tests td:last-child{min-width:74px}
+#batchtools{max-width:100%}
+@media(max-width:1120px){.caseGroup{display:none}}
+@media(max-width:580px){.presets label{width:100%}.presets select{max-width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#5642dd"/>
+      <path d="M6 18 28 7 19 30l-2.7-10.4L6 18Z" fill="white"/>
+      <path d="M16.3 19.6 28 7 13.4 19.1" fill="#b3abff"/>
+      <path d="M8 26l4-4m1 6 2-2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </svg>PatchPilot</div>
+    <nav aria-label="Workspace">
+      <button data-page="desk" aria-selected="true">Workbench</button>
+      <button data-page="reviews" id="reviewsTab" hidden>Reviews</button>
+      <button data-page="bench">Benchmark</button>
+      <button data-page="guide">How it works</button>
+    </nav>
+    <div class="right"><span id="health" class="pill">Local</span><button id="save" class="outline">Save report</button></div>
+  </div>
+</header>
+<main>
+<section class="card spread" id="providerBar" aria-label="AI provider" hidden>
+  <div class="inline">
+    <label for="provider">AI model</label>
+    <select id="provider"></select>
+    <button id="checkGroq" class="tiny" hidden>Check key</button>
+    <button id="compareModels" class="outline" hidden>Compare models</button>
+  </div>
+  <p id="privacy" class="fine"></p>
+</section>
+<div id="feedback" role="status" hidden></div>
+<div id="desk" class="workspace">
+  <aside class="library card">
+    <div class="spread"><h2>Examples</h2><span id="count" class="count"></span></div>
+    <button class="new" id="new">＋ Try your function</button>
+    <div id="cases"></div>
+    <div class="asideEnd"><button id="export">Export JSON</button></div>
+  </aside>
+  <div class="stage">
+    <div class="spread title">
+      <div><div class="kicker" id="eyebrow"></div><div class="headline"><h1 id="title"></h1><span id="status"></span></div></div>
+      <div id="tools">
+        <select id="limit" aria-label="Maximum attempts"></select>
+        <select id="mode" aria-label="Repair method"><option value="offline">Offline search</option><option value="ollama">AI · rank edits</option><option value="generate">AI · full function</option></select>
+        <button class="primary" id="go">Run repair</button>
+        <button id="compare">Compare edits</button>
+      </div>
+    </div>
+    <p id="description"></p>
+    <div id="writeTip" class="spread" hidden>
+      <div><strong>Generate a full function</strong><p id="writeHint">Ask the selected model to add missing logic. Every fix still needs your review.</p></div>
+      <button id="generate" class="outline">✦ Generate fix</button>
+    </div>
+    <section id="summary" aria-label="Repair outcome"></section>
+    <div class="detail">
+      <div class="review">
+        <section class="card editor">
+          <div class="spread panelhead"><div class="inline"><span class="filetag">PY</span><code id="file"></code></div>
+            <div class="inline"><button id="jump" class="tiny" hidden>Next change</button><button id="toggle" class="tiny">View source</button><button id="copy" class="tiny">Copy</button></div>
+          </div>
+          <pre id="code" tabindex="0" aria-label="Python source"></pre>
+          <div class="spread panelend"><div id="caption"></div><div class="inline"><span id="proposalLabel" class="fine"></span><button id="startReview" class="primary" hidden>Review proposal →</button></div></div>
+        </section>
+        <section class="card checks">
+          <div class="spread panelhead"><div class="inline"><h2 id="checkTitle">Visible tests</h2><span id="score"></span></div><button class="tiny" id="failed">Failures only</button></div>
+          <div class="table"><table><thead><tr><th>Function call</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="tests"></tbody></table></div>
+        </section>
+      </div>
+      <div class="side">
+        <section class="card timeline"><h2>Repair history</h2><p id="engine"></p><div id="steps"></div></section>
+        <section class="card note"><div class="inline"><span class="spark">✦</span><h2>What changed?</h2></div>
+          <p id="diagnosis"></p><p id="modelReason" hidden></p><button id="explain">Explain with local AI</button><div id="answer"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<section id="reviews" class="wide" hidden>
+  <div class="spread"><div><div class="kicker">Developer approval</div><h1 id="reviewTitle">Reviews</h1></div>
+    <div class="inline"><button id="queue">All reviews</button><button data-page="desk">Back to workbench</button></div></div>
+  <div id="reviewContent"></div>
+</section>
+<section id="bench" class="wide" hidden>
+  <div class="spread"><div><div class="kicker">Performance</div><h1>Benchmark</h1></div><div class="inline" id="batchtools">
+    <select id="suite" aria-label="Example group"><option value="all">All examples</option><option value="practical">Practical Python</option><option value="classic">Original ten</option></select>
+    <select id="batchlimit" aria-label="Attempts per benchmark case"></select>
+    <select id="batchmode" aria-label="Benchmark method"><option value="offline">Offline search</option><option value="ollama">AI · rank edits</option><option value="generate">AI · full function</option><option value="compare">Compare edits</option><option value="models" hidden>Compare models</option></select>
+    <button class="primary" id="batch">Run suite</button><button id="stop" hidden>Stop after case</button></div>
+  </div>
+  <p id="benchintro"></p>
+  <div id="totals"></div>
+  <div class="card table"><table><thead><tr><th>Example</th><th>First run</th><th>Second run</th><th>Patch agreement</th><th></th></tr></thead><tbody id="results"></tbody></table></div>
+  <p class="fine">Compare edits runs offline search and AI ranking. With Groq selected, Compare models tests local and cloud generation independently. Time covers the full search, including any model loading. Each example has its own visible and holdout tests. These results describe this collection only.</p>
+</section>
+<section id="guide" class="wide" hidden>
+  <div class="kicker">Project walkthrough</div><h1>How does PatchPilot choose a fix?</h1>
+  <p>Start with Tag counter. It subtracts one on every occurrence, so a repeated tag gets a negative count. Open Order summary for a longer example with nested records.</p>
+  <div class="guidegrid">
+    <article class="card"><b>01</b><h2>Reproduce the bug</h2><p>Run the original function against visible tests. PatchPilot compares both the value and its Python type, so True cannot pass for 1.</p></article>
+    <article class="card"><b>02</b><h2>Choose a strategy</h2><p>Offline search tries up to 12 candidate edits to operators, counters and selected calls. AI ranking chooses from that list. Generate fix can introduce new logic using your goal and visible tests.</p></article>
+    <article class="card"><b>03</b><h2>Test a draft</h2><p>For functions over 2,000 characters, the model proposes a focused edit. PatchPilot requires one exact match, rebuilds the function and tests it in full. Check the code and test results against the model’s explanation.</p></article>
+    <article class="card"><b>04</b><h2>Check the result</h2><p>Only a candidate that passes the visible tests reaches the holdout tests. A failure here ends the search. Review verified patches before using them.</p></article>
+  </div>
+  <article class="card extra"><h2>Local and cloud models</h2><p>Local Ollama is the default. In a live session choose Groq to check the key or compare two complete functions. You will be asked before sharing the visible task. Remove secrets from source, comments, goals and feedback first. Holdout tests stay local. Selecting a model changes future AI requests only.</p></article>
+  <article class="card extra"><h2>Developer review is mandatory</h2><p>Passing tests makes an edit eligible for review. In the live app, choose <strong>Review proposal</strong> to inspect the issue, scope, exact diff and regression checks. Request changes, edit and retest, reject or proceed to a separate desktop confirmation. Local approval covers one file in workspace only. Saved reports contain evidence and cannot approve or apply changes.</p>
+    <h2>Three useful demonstrations</h2><p><strong>Tag counter</strong> groups words with different capitalization. <strong>Ticket queue</strong> searches for the first open ticket. In <strong>Order summary</strong>, select Show change to see why orders from the wrong region were counted.</p>
+    <p>A separate process interprets every example, custom function and revision. Loops and collection sizes are bounded. Holdouts stay local. The approval gate only writes within the local workspace folder.</p>
+    <button class="primary" data-page="desk">Back to workbench</button>
+  </article>
+</section>
+<footer>PatchPilot 4.0 <span>·</span> Python repair lab <span>·</span> Results apply to the tested inputs.</footer>
+</main>
+<dialog id="lab">
+  <form id="form">
+    <div class="spread"><h2>Try your function</h2><button type="button" id="close" aria-label="Close" class="tiny">✕</button></div>
+    <p>Paste a single function, load a public example or open a UTF-8 .py file. The original stays untouched.</p>
+    <div class="inline presets"><label for="preset">Start from an example</label><select id="preset"><option value="">Choose a task…</option></select><button type="button" id="loadPreset" class="tiny">Load example</button></div>
+    <div class="spread"><label for="source">Python function <small id="sizeHint"></small></label><button id="import" type="button" class="tiny">Open .py file</button><input hidden id="upload" type="file" accept=".py"></div>
+    <textarea id="source" spellcheck="false" rows="8" maxlength="8000" required>def can_vote(age):
+    return age > 18</textarea>
+    <label for="goal">What should the function do? <small>Optional · shared with the selected model for full generation</small></label>
+    <textarea id="goal" rows="2" maxlength="600" placeholder="For example, accept anyone aged 18 or older."></textarea>
+    <p class="fine">Each row is <code>[[arguments], expected]</code>. Use JSON strings, nested lists, objects, numbers, true, false or null. Types must match, so use <code>4.0</code> for a float and <code>4</code> for an integer. Use different inputs for each group. Holdouts stay local. Remove private details before using Groq.</p>
+    <div class="fields">
+      <label>Visible tests<textarea id="visible" required rows="5" spellcheck="false">[
+  [[17], false],
+  [[18], true],
+  [[21], true]
+]</textarea></label>
+      <label>Holdout tests<textarea id="holdout" required rows="5" spellcheck="false">[
+  [[12], false],
+  [[30], true]
+]</textarea></label>
+    </div>
+    <details><summary>Supported Python and limits</summary>
+      <p>One function, 1–8 positional parameters, optional built-in type hints, 8,000 characters with the final newline, 800 syntax nodes and 24 tests per group. Use for, while, break, continue, range, enumerate, if/else, indexing, slicing, arithmetic and simple f-strings.</p>
+      <p>Common text methods include strip, split, join, lower and replace. Read dictionary values with get or iterate over items. Write to new local dictionaries and append to new lists. Inputs are read-only. No imports, arbitrary attributes, recursion or external calls.</p>
+      <p>Per input, loops share 2,048 iterations and 50,000 evaluation steps. Use up to 256 entries per collection and 4,096 characters per string. Holdout failures block approval.</p>
+    </details>
+    <div id="labError" role="alert"></div>
+    <div class="inline"><select id="labProvider" aria-label="AI model for this function"></select><select id="labMethod" aria-label="Custom repair method"><option value="offline">Offline search</option><option value="generate">AI · full function</option><option value="models" hidden>Compare models</option></select><button class="primary" id="submit">Test my function</button></div>
+  </form>
+</dialog>
+<dialog id="revision">
+  <h2>Revise this proposal</h2>
+  <p>Keep the function name, parameters and any type hints. Every edit goes through the restricted interpreter, the original tests and a fresh review.</p>
+  <label for="revisionText">Proposed code</label>
+  <textarea id="revisionText" spellcheck="false" rows="16" maxlength="8000"></textarea>
+  <p id="revisionError" role="alert"></p>
+  <div class="spread"><button id="revisionCancel">Cancel</button><button id="revisionSubmit" class="primary">Retest revision</button></div>
+</dialog>
+<script id="data">
+const state={"cases": {"pagination": "Page count", "shipping": "Free shipping", "coupons": "Coupon eligibility", "discount": "Discount cap", "timesheet": "Time conversion", "median": "Median of a list", "inventory": "Stock movement", "attendance": "Attendance cutoff", "batches": "Full batches", "access": "Age eligibility", "tags": "Tag counter", "slug": "URL slug", "contacts": "Contact list", "restock": "Reorder list", "queue": "Ticket queue", "orders": "Order summary"}, "runs": [{"id": "tags", "mode": "compare", "sides": ["offline", "generate"], "offline": {"id": "tags", "title": "Tag counter", "file": "examples/tags.py", "mode": "offline", "model": null, "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n", "provider": "offline", "baseline": [{"call": "count_tags(['Python', ' sql ', 'PYTHON', ''])", "expected": "{'python': 2, 'sql': 1}", "actual": "{'python': -2, 'sql': -1}", "ok": false}, {"call": "count_tags([])", "expected": "{}", "actual": "{}", "ok": true}, {"call": "count_tags(['  ', 'news', 'News '])", "expected": "{'news': 2}", "actual": "{'news': -2}", "ok": false}], "steps": [{"label": "L5:27  lower \u2192 upper", "diff": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n-        tag = raw.strip().lower()\n+        tag = raw.strip().upper()\n         if not tag:\n             continue\n         counts[tag] = counts.get(tag, 0) - 1\n     return counts\n", "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().upper()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n", "results": [{"call": "count_tags(['Python', ' sql ', 'PYTHON', ''])", "expected": "{'python': 2, 'sql': 1}", "actual": "{'PYTHON': -2, 'SQL': -1}", "ok": false}, {"call": "count_tags([])", "expected": "{}", "actual": "{}", "ok": true}, {"call": "count_tags(['  ', 'news', 'News '])", "expected": "{'news': 2}", "actual": "{'NEWS': -2}", "ok": false}]}, {"label": "L8:42  - \u2192 +", "diff": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n", "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) + 1\n    return counts\n", "results": [{"call": "count_tags(['Python', ' sql ', 'PYTHON', ''])", "expected": "{'python': 2, 'sql': 1}", "actual": "{'python': 2, 'sql': 1}", "ok": true}, {"call": "count_tags([])", "expected": "{}", "actual": "{}", "ok": true}, {"call": "count_tags(['  ', 'news', 'News '])", "expected": "{'news': 2}", "actual": "{'news': 2}", "ok": true}]}], "status": "verified", "limit": 3, "candidates": 3, "holdout": [{"call": "count_tags(['\u00c9t\u00e9', ' \u00e9t\u00e9 ', 'API'])", "expected": "{'\u00e9t\u00e9': 2, 'api': 1}", "actual": "{'\u00e9t\u00e9': 2, 'api': 1}", "ok": true}, {"call": "count_tags([' ', ''])", "expected": "{}", "actual": "{}", "ok": true}], "patch": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n", "diagnosis": "count_tags(['Python', ' sql ', 'PYTHON', '']) returned {'python': -2, 'sql': -1}. After the change it returns {'python': 2, 'sql': 1}, the expected value. All 2 holdout checks passed.", "ms": 359}, "generate": {"id": "tags", "title": "Tag counter", "file": "examples/tags.py", "mode": "generate", "model": "qwen2.5:3b", "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n", "provider": "ollama", "baseline": [{"call": "count_tags(['Python', ' sql ', 'PYTHON', ''])", "expected": "{'python': 2, 'sql': 1}", "actual": "{'python': -2, 'sql': -1}", "ok": false}, {"call": "count_tags([])", "expected": "{}", "actual": "{}", "ok": true}, {"call": "count_tags(['  ', 'news', 'News '])", "expected": "{'news': 2}", "actual": "{'news': -2}", "ok": false}], "steps": [{"label": "Draft blocked", "error": "The function is unchanged. Provide a correction to its logic.", "results": [], "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n", "diff": ""}, {"label": "Full function", "diff": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n", "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) + 1\n    return counts\n", "results": [{"call": "count_tags(['Python', ' sql ', 'PYTHON', ''])", "expected": "{'python': 2, 'sql': 1}", "actual": "{'python': 2, 'sql': 1}", "ok": true}, {"call": "count_tags([])", "expected": "{}", "actual": "{}", "ok": true}, {"call": "count_tags(['  ', 'news', 'News '])", "expected": "{'news': 2}", "actual": "{'news': 2}", "ok": true}], "reason": "Decremented the count instead of incrementing it."}], "status": "verified", "limit": 2, "candidates": null, "holdout": [{"call": "count_tags(['\u00c9t\u00e9', ' \u00e9t\u00e9 ', 'API'])", "expected": "{'\u00e9t\u00e9': 2, 'api': 1}", "actual": "{'\u00e9t\u00e9': 2, 'api': 1}", "ok": true}, {"call": "count_tags([' ', ''])", "expected": "{}", "actual": "{}", "ok": true}], "patch": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n", "goal": "Trim each tag, convert it to lowercase, skip empty tags and count each occurrence.", "diagnosis": "count_tags(['Python', ' sql ', 'PYTHON', '']) returned {'python': -2, 'sql': -1}. After the change it returns {'python': 2, 'sql': 1}, the expected value. All 2 holdout checks passed.", "ms": 76609}, "model": "qwen2.5:3b", "error": null, "errors": {}}, {"id": "slug", "mode": "compare", "sides": ["offline", "generate"], "offline": {"id": "slug", "title": "URL slug", "file": "examples/slug.py", "mode": "offline", "model": null, "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).upper()\n", "provider": "offline", "baseline": [{"call": "make_slug('  Hello   World ')", "expected": "'hello-world'", "actual": "'HELLO-WORLD'", "ok": false}, {"call": "make_slug('A B')", "expected": "'a-b'", "actual": "'A-B'", "ok": false}, {"call": "make_slug('')", "expected": "''", "actual": "''", "ok": true}], "steps": [{"label": "L4:28  upper \u2192 lower", "diff": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n", "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).lower()\n", "results": [{"call": "make_slug('  Hello   World ')", "expected": "'hello-world'", "actual": "'hello-world'", "ok": true}, {"call": "make_slug('A B')", "expected": "'a-b'", "actual": "'a-b'", "ok": true}, {"call": "make_slug('')", "expected": "''", "actual": "''", "ok": true}]}], "status": "verified", "limit": 3, "candidates": 1, "holdout": [{"call": "make_slug('Caf\u00e9\\tMenu')", "expected": "'caf\u00e9-menu'", "actual": "'caf\u00e9-menu'", "ok": true}, {"call": "make_slug('API  V2')", "expected": "'api-v2'", "actual": "'api-v2'", "ok": true}], "patch": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n", "diagnosis": "make_slug('  Hello   World ') returned 'HELLO-WORLD'. After the change it returns 'hello-world', the expected value. All 2 holdout checks passed.", "ms": 266}, "generate": {"id": "slug", "title": "URL slug", "file": "examples/slug.py", "mode": "generate", "model": "qwen2.5:3b", "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).upper()\n", "provider": "ollama", "baseline": [{"call": "make_slug('  Hello   World ')", "expected": "'hello-world'", "actual": "'HELLO-WORLD'", "ok": false}, {"call": "make_slug('A B')", "expected": "'a-b'", "actual": "'A-B'", "ok": false}, {"call": "make_slug('')", "expected": "''", "actual": "''", "ok": true}], "steps": [{"label": "Full function", "diff": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n", "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).lower()\n", "results": [{"call": "make_slug('  Hello   World ')", "expected": "'hello-world'", "actual": "'hello-world'", "ok": true}, {"call": "make_slug('A B')", "expected": "'a-b'", "actual": "'a-b'", "ok": true}, {"call": "make_slug('')", "expected": "''", "actual": "''", "ok": true}], "reason": "Fixed the join method to use lowercase letters instead of uppercase."}], "status": "verified", "limit": 2, "candidates": null, "holdout": [{"call": "make_slug('Caf\u00e9\\tMenu')", "expected": "'caf\u00e9-menu'", "actual": "'caf\u00e9-menu'", "ok": true}, {"call": "make_slug('API  V2')", "expected": "'api-v2'", "actual": "'api-v2'", "ok": true}], "patch": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n", "goal": "Join words with one hyphen, removing extra whitespace and using lowercase letters.", "diagnosis": "make_slug('  Hello   World ') returned 'HELLO-WORLD'. After the change it returns 'hello-world', the expected value. All 2 holdout checks passed.", "ms": 19500}, "model": "qwen2.5:3b", "error": null, "errors": {}}, {"id": "contacts", "mode": "compare", "sides": ["offline", "generate"], "offline": {"id": "contacts", "title": "Contact list", "file": "examples/contacts.py", "mode": "offline", "model": null, "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().upper()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n", "provider": "offline", "baseline": [{"call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])", "expected": "['a@example.org']", "actual": "['A@EXAMPLE.ORG']", "ok": false}, {"call": "contact_emails([{'active': True}, {}])", "expected": "[]", "actual": "[]", "ok": true}, {"call": "contact_emails([])", "expected": "[]", "actual": "[]", "ok": true}], "steps": [{"label": "L7:52  upper \u2192 lower", "diff": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n", "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().lower()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n", "results": [{"call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])", "expected": "['a@example.org']", "actual": "['a@example.org']", "ok": true}, {"call": "contact_emails([{'active': True}, {}])", "expected": "[]", "actual": "[]", "ok": true}, {"call": "contact_emails([])", "expected": "[]", "actual": "[]", "ok": true}]}], "status": "verified", "limit": 3, "candidates": 3, "holdout": [{"call": "contact_emails([{'active': True, 'email': ' b@x.io'}, {'active': True, 'email': 'A@X.IO'}, {'active': True, 'email': 'B@x.io'}])", "expected": "['b@x.io', 'a@x.io']", "actual": "['b@x.io', 'a@x.io']", "ok": true}], "patch": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n", "diagnosis": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}]) returned ['A@EXAMPLE.ORG']. After the change it returns ['a@example.org'], the expected value. All 1 holdout checks passed.", "ms": 266}, "generate": {"id": "contacts", "title": "Contact list", "file": "examples/contacts.py", "mode": "generate", "model": "qwen2.5:3b", "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().upper()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n", "provider": "ollama", "baseline": [{"call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])", "expected": "['a@example.org']", "actual": "['A@EXAMPLE.ORG']", "ok": false}, {"call": "contact_emails([{'active': True}, {}])", "expected": "[]", "actual": "[]", "ok": true}, {"call": "contact_emails([])", "expected": "[]", "actual": "[]", "ok": true}], "steps": [{"label": "Full function", "diff": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n", "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().lower()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n", "results": [{"call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])", "expected": "['a@example.org']", "actual": "['a@example.org']", "ok": true}, {"call": "contact_emails([{'active': True}, {}])", "expected": "[]", "actual": "[]", "ok": true}, {"call": "contact_emails([])", "expected": "[]", "actual": "[]", "ok": true}], "reason": "Changed email address to lowercase to match requirement of returning trimmed and lowercase addresses."}], "status": "verified", "limit": 2, "candidates": null, "holdout": [{"call": "contact_emails([{'active': True, 'email': ' b@x.io'}, {'active': True, 'email': 'A@X.IO'}, {'active': True, 'email': 'B@x.io'}])", "expected": "['b@x.io', 'a@x.io']", "actual": "['b@x.io', 'a@x.io']", "ok": true}], "patch": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n", "goal": "Return each active email once, trimmed and lowercase, in order of first appearance.", "diagnosis": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}]) returned ['A@EXAMPLE.ORG']. After the change it returns ['a@example.org'], the expected value. All 1 holdout checks passed.", "ms": 29672}, "model": "qwen2.5:3b", "error": null, "errors": {}}, {"id": "restock", "mode": "compare", "sides": ["offline", "generate"], "offline": {"id": "restock", "title": "Reorder list", "file": "examples/restock.py", "mode": "offline", "model": null, "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity \u003c threshold:\n            pending.append(sku)\n    return sorted(pending)\n", "provider": "offline", "baseline": [{"call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)", "expected": "['paper', 'pens']", "actual": "['paper']", "ok": false}, {"call": "restock_list({}, 1)", "expected": "[]", "actual": "[]", "ok": true}, {"call": "restock_list({'blue': 0, 'amber': 0}, 0)", "expected": "['amber', 'blue']", "actual": "[]", "ok": false}], "steps": [{"label": "L5:21  \u003c \u2192 \u003c=", "diff": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity \u003c threshold:\n+        if quantity \u003c= threshold:\n             pending.append(sku)\n     return sorted(pending)\n", "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity \u003c= threshold:\n            pending.append(sku)\n    return sorted(pending)\n", "results": [{"call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)", "expected": "['paper', 'pens']", "actual": "['paper', 'pens']", "ok": true}, {"call": "restock_list({}, 1)", "expected": "[]", "actual": "[]", "ok": true}, {"call": "restock_list({'blue': 0, 'amber': 0}, 0)", "expected": "['amber', 'blue']", "actual": "['amber', 'blue']", "ok": true}]}], "status": "verified", "limit": 3, "candidates": 3, "holdout": [{"call": "restock_list({'C': 7, 'B': 1, 'A': 2}, 2)", "expected": "['A', 'B']", "actual": "['A', 'B']", "ok": true}, {"call": "restock_list({'C': 9}, 0)", "expected": "[]", "actual": "[]", "ok": true}], "patch": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity \u003c threshold:\n+        if quantity \u003c= threshold:\n             pending.append(sku)\n     return sorted(pending)\n", "diagnosis": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5) returned ['paper']. After the change it returns ['paper', 'pens'], the expected value. All 2 holdout checks passed.", "ms": 297}, "generate": {"id": "restock", "title": "Reorder list", "file": "examples/restock.py", "mode": "generate", "model": "qwen2.5:3b", "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity \u003c threshold:\n            pending.append(sku)\n    return sorted(pending)\n", "provider": "ollama", "baseline": [{"call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)", "expected": "['paper', 'pens']", "actual": "['paper']", "ok": false}, {"call": "restock_list({}, 1)", "expected": "[]", "actual": "[]", "ok": true}, {"call": "restock_list({'blue': 0, 'amber': 0}, 0)", "expected": "['amber', 'blue']", "actual": "[]", "ok": false}], "steps": [{"label": "Full function", "diff": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity \u003c threshold:\n+        if quantity \u003c= threshold:\n             pending.append(sku)\n     return sorted(pending)\n", "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity \u003c= threshold:\n            pending.append(sku)\n    return sorted(pending)\n", "results": [{"call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)", "expected": "['paper', 'pens']", "actual": "['paper', 'pens']", "ok": true}, {"call": "restock_list({}, 1)", "expected": "[]", "actual": "[]", "ok": true}, {"call": "restock_list({'blue': 0, 'amber': 0}, 0)", "expected": "['amber', 'blue']", "actual": "['amber', 'blue']", "ok": true}], "reason": "Changed comparison operator to \u003c= for products at or below the reorder point."}], "status": "verified", "limit": 2, "candidates": null, "holdout": [{"call": "restock_list({'C': 7, 'B': 1, 'A': 2}, 2)", "expected": "['A', 'B']", "actual": "['A', 'B']", "ok": true}, {"call": "restock_list({'C': 9}, 0)", "expected": "[]", "actual": "[]", "ok": true}], "patch": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity \u003c threshold:\n+        if quantity \u003c= threshold:\n             pending.append(sku)\n     return sorted(pending)\n", "goal": "Sort the product codes at or below the reorder point.", "diagnosis": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5) returned ['paper']. After the change it returns ['paper', 'pens'], the expected value. All 2 holdout checks passed.", "ms": 25609}, "model": "qwen2.5:3b", "error": null, "errors": {}}, {"id": "queue", "mode": "compare", "sides": ["offline", "generate"], "offline": {"id": "queue", "title": "Ticket queue", "file": "examples/queue.py", "mode": "offline", "model": null, "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index \u003c len(tickets):\n        ticket = tickets[index]\n        if ticket.get(\"status\", \"\") != \"open\":\n            return ticket.get(\"id\")\n        index += 1\n    return None\n", "provider": "offline", "baseline": [{"call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])", "expected": "8", "actual": "1", "ok": false}, {"call": "first_open([{'id': 0, 'status': 'open'}])", "expected": "0", "actual": "None", "ok": false}, {"call": "first_open([])", "expected": "None", "actual": "None", "ok": true}], "steps": [{"label": "L6:37  != \u2192 ==", "diff": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,9 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index \u003c len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n+        if ticket.get(\"status\", \"\") == \"open\":\n             return ticket.get(\"id\")\n         index += 1\n     return None\n", "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index \u003c len(tickets):\n        ticket = tickets[index]\n        if ticket.get(\"status\", \"\") == \"open\":\n            return ticket.get(\"id\")\n        index += 1\n    return None\n", "results": [{"call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])", "expected": "8", "actual": "8", "ok": true}, {"call": "first_open([{'id': 0, 'status': 'open'}])", "expected": "0", "actual": "0", "ok": true}, {"call": "first_open([])", "expected": "None", "actual": "None", "ok": true}]}], "status": "verified", "limit": 3, "candidates": 12, "holdout": [{"call": "first_open([{}, {'id': 7, 'status': 'pending'}])", "expected": "None", "actual": "None", "ok": true}, {"call": "first_open([{'id': 41, 'status': 'open'}, {'id': 4, 'status': 'open'}])", "expected": "41", "actual": "41", "ok": true}], "patch": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,9 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index \u003c len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n+        if ticket.get(\"status\", \"\") == \"open\":\n             return ticket.get(\"id\")\n         index += 1\n     return None\n", "diagnosis": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}]) returned 1. After the change it returns 8, the expected value. All 2 holdout checks passed.", "ms": 281}, "generate": {"id": "queue", "title": "Ticket queue", "file": "examples/queue.py", "mode": "generate", "model": "qwen2.5:3b", "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index \u003c len(tickets):\n        ticket = tickets[index]\n        if ticket.get(\"status\", \"\") != \"open\":\n            return ticket.get(\"id\")\n        index += 1\n    return None\n", "provider": "ollama", "baseline": [{"call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])", "expected": "8", "actual": "1", "ok": false}, {"call": "first_open([{'id': 0, 'status': 'open'}])", "expected": "0", "actual": "None", "ok": false}, {"call": "first_open([])", "expected": "None", "actual": "None", "ok": true}], "steps": [{"label": "Full function", "diff": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,10 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index \u003c len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n-            return ticket.get(\"id\")\n-        index += 1\n+        if ticket.get('status', '') != 'open':\n+            index += 1\n+        else:\n+            return ticket.get('id')\n     return None\n", "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index \u003c len(tickets):\n        ticket = tickets[index]\n        if ticket.get('status', '') != 'open':\n            index += 1\n        else:\n            return ticket.get('id')\n    return None\n", "results": [{"call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])", "expected": "8", "actual": "8", "ok": true}, {"call": "first_open([{'id': 0, 'status': 'open'}])", "expected": "0", "actual": "0", "ok": true}, {"call": "first_open([])", "expected": "None", "actual": "None", "ok": true}], "reason": "Moved index increment inside the if condition to ensure the loop progresses when a non-open ticket is found."}], "status": "verified", "limit": 2, "candidates": null, "holdout": [{"call": "first_open([{}, {'id': 7, 'status': 'pending'}])", "expected": "None", "actual": "None", "ok": true}, {"call": "first_open([{'id': 41, 'status': 'open'}, {'id': 4, 'status': 'open'}])", "expected": "41", "actual": "41", "ok": true}], "patch": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,10 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index \u003c len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n-            return ticket.get(\"id\")\n-        index += 1\n+        if ticket.get('status', '') != 'open':\n+            index += 1\n+        else:\n+            return ticket.get('id')\n     return None\n", "goal": "Return the first open ticket ID, or None when no open ticket exists.", "diagnosis": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}]) returned 1. After the change it returns 8, the expected value. All 2 holdout checks passed.", "ms": 27734}, "model": "qwen2.5:3b", "error": null, "errors": {}}, {"id": "orders", "mode": "compare", "sides": ["offline", "generate"], "offline": {"id": "orders", "title": "Order summary", "file": "examples/orders.py", "mode": "offline", "model": null, "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region == selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n", "provider": "offline", "baseline": [{"call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')", "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}", "actual": "{'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}", "ok": false}, {"call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')", "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 3, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": false}, {"call": "summarize_orders([], 'East')", "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}], "steps": [{"label": "L22:39  == \u2192 !=", "diff": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n", "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region != selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n", "results": [{"call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')", "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}", "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}", "ok": true}, {"call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')", "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}, {"call": "summarize_orders([], 'East')", "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}]}], "status": "verified", "limit": 3, "candidates": 12, "holdout": [{"call": "summarize_orders([{'sku': 'c', 'qty': 2, 'unit_cents': 50, 'discount_cents': 100, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 1, 'unit_cents': 40, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'A', 'qty': 1, 'unit_cents': 10, 'discount_cents': 11, 'region': 'West', 'status': 'shipped'}, {}], 'WEST')", "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}", "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}", "ok": true}, {"call": "summarize_orders([{'sku': 'a', 'qty': 1, 'unit_cents': 0, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 2, 'unit_cents': 70, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], '')", "expected": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}], "patch": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n", "diagnosis": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ') returned {'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}. After the change it returns {'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}, the expected value. All 2 holdout checks passed.", "ms": 454}, "generate": {"id": "orders", "title": "Order summary", "file": "examples/orders.py", "mode": "generate", "model": "qwen2.5:3b", "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region == selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n", "provider": "ollama", "baseline": [{"call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')", "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}", "actual": "{'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}", "ok": false}, {"call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')", "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 3, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": false}, {"call": "summarize_orders([], 'East')", "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}], "steps": [{"label": "Focused edit", "diff": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n", "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region != selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n", "results": [{"call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')", "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}", "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}", "ok": true}, {"call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')", "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}, {"call": "summarize_orders([], 'East')", "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}], "reason": "Fix the condition to correctly ignore lines that are not in the selected region or not in the 'shipped' status."}], "status": "verified", "limit": 2, "candidates": null, "holdout": [{"call": "summarize_orders([{'sku': 'c', 'qty': 2, 'unit_cents': 50, 'discount_cents': 100, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 1, 'unit_cents': 40, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'A', 'qty': 1, 'unit_cents': 10, 'discount_cents': 11, 'region': 'West', 'status': 'shipped'}, {}], 'WEST')", "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}", "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}", "ok": true}, {"call": "summarize_orders([{'sku': 'a', 'qty': 1, 'unit_cents': 0, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 2, 'unit_cents': 70, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], '')", "expected": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "actual": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}", "ok": true}], "patch": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity \u003c= 0 or price \u003c 0 or discount \u003c 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n", "goal": "Aggregate shipped lines for the selected region only. Preserve per-product totals and line counts.", "diagnosis": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ') returned {'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}. After the change it returns {'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}, the expected value. All 2 holdout checks passed.", "ms": 97125}, "model": "qwen2.5:3b", "error": null, "errors": {}}], "token": "", "model": "qwen2.5:3b", "descriptions": {"pagination": "Count pages without adding a blank page when the last page is full.", "shipping": "Orders of Rs 3,000 or more qualify for free shipping.", "coupons": "A coupon must be active and unexpired to be redeemable.", "discount": "Apply a 10% discount in whole rupees, capped at Rs 500.", "timesheet": "Convert hours and minutes into total minutes.", "median": "Average the middle pair when a sorted list has even length.", "inventory": "A return increases stock. A sale decreases it. Both paths need repair.", "attendance": "A score of exactly 75 should qualify.", "batches": "Count complete batches and ignore any remaining items.", "access": "Admit ages 18 through 65 inclusive. Can a one-sided check cover both limits?", "tags": "Trim each tag, convert it to lowercase, skip empty tags and count each occurrence.", "slug": "Join words with one hyphen, removing extra whitespace and using lowercase letters.", "contacts": "Return each active email once, trimmed and lowercase, in order of first appearance.", "restock": "Sort the product codes at or below the reorder point.", "queue": "Return the first open ticket ID, or None when no open ticket exists.", "orders": "Aggregate shipped lines for the selected region only. Preserve per-product totals and line counts."}, "cloudModels": ["openai/gpt-oss-20b", "openai/gpt-oss-120b"], "practical": ["tags", "slug", "contacts", "restock", "queue", "orders"]};
+</script>
+<script>'use strict';
+// Capture a pristine shell before binding events. Exports replace the entire data block.
+const shell = document.documentElement.cloneNode(true);
+const $ = id => document.getElementById(id);
+const live = Boolean(state.token);
+const runs = new Map(state.runs.map(r => [r.id, r]));
+let active, selected, index, busy = false, stopRequested = false;
+let showSource = false, onlyFailures = false, exercise = null, batch = null;
+const statuses = {verified:'Tests passed', rejected:'Patch withheld', unresolved:'Unresolved',
+                  clean:'Already passing', partial:'AI unavailable'};
+const safe = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const passes = rows => rows.filter(r => r.ok).length;
+const score = rows => rows.length ? passes(rows)+' / '+rows.length : 'Not run';
+const ms = time => time < 1000 ? time+' ms' : (time/1000).toFixed(2)+' s';
+const badge = status => '<span class="badge '+status+'">'+(status==='verified'?'✓  ':'')+statuses[status]+'</span>';
+const pair = item => ['compare','models'].includes(item.mode);
+const slots = item => pair(item)?(item.sides||['offline','ollama']):[item.mode];
+const side = (item, mode) => pair(item) ? item[mode] : item.mode===mode ? item : null;
+const current = () => side(runs.get(active), selected);
+const nameOf = r => r.mode==='offline' ? 'Offline search' :
+  (r.mode==='generate'?'Full function · ':'Rank edits · ')+r.model;
+
+const usingCloud = () => $('provider').value!=='local';
+const chosenName = () => usingCloud() ? 'Groq · '+$('provider').value : state.model;
+function syncProvider(value,changed=false){
+  const cloud=value!=='local';
+  for(const id of ['provider','labProvider'])$(id).value=value;
+  $('providerBar').classList.toggle('cloud',cloud);
+  $('checkGroq').hidden=!cloud;
+  $('compareModels').hidden=!cloud || !$('bench').hidden || !$('reviews').hidden;
+  $('privacy').textContent=cloud?'Cloud selected · Confirm each AI task before sharing. Holdouts stay local.':
+    'Local by default · Select Groq to compare models. Offline search never uses AI.';
+  for(const id of ['batchmode','labMethod']){
+    $(id).querySelector('[value=models]').hidden=!cloud;
+    if(!cloud && $(id).value==='models')$(id).value='generate';
+  }
+  if(changed && cloud){
+    for(const id of ['mode','batchmode','labMethod'])if($(id).value==='offline')$(id).value='generate';
+  }
+  $('explain').textContent=cloud?'Explain with Groq':'Explain with local AI';
+}
+function providerFields(mode,scope='',attempts=1){
+  if(mode==='offline')return {};
+  if(!usingCloud()){
+    if(mode==='models'){notify('Choose Groq first to compare it with local Ollama.','error');return null;}
+    return {};
+  }
+  const model=$('provider').value;
+  const detail={
+    check:'Your key is used to request the model list. No code or tests are sent.',
+    explain:'The verified diff and one visible failure will be sent.',
+    rewrite:'Source, goal, visible results, previous proposal and your feedback will be sent.',
+    suggest:'Source, visible failures, possible edits and your feedback will be sent.'
+  }[mode] || 'Source including comments, the goal, visible examples and results, drafts and retry feedback may be sent.';
+  const notice=mode==='check'?'':'\nHoldout tests stay local. Remove secrets first. This does not approve any file change.';
+  if(!confirm('Contact Groq for '+model+'?\n'+scope+'\n'+detail+
+              '\nUp to '+attempts+' cloud request'+(attempts===1?'':'s')+'. Account limits may apply.'+notice))return null;
+  return {provider:'groq',cloud_model:model,cloud_consent:true};
+}
+async function checkGroq(){
+  if(!live||busy||!usingCloud())return;
+  const fields=providerFields('check','Check API access');
+  if(!fields)return;
+  setBusy(true,'Checking Groq model access…');
+  try{
+    const result=await post('/groq-check',fields);
+    notify('Key accepted. '+result.model+' is listed on your Groq account.');
+  }catch(err){notify(err.message,'error');}
+  finally{setBusy(false);}
+}
+
+function download(name, content, type='text/plain'){
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([content], {type:type+';charset=utf-8'}));
+  link.download = name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href), 1000);
+}
+function cleanData(key, value){
+  return key==='ref' ? undefined : value;
+}
+function saveReport(){
+  const page = shell.cloneNode(true);
+  const records = !$('bench').hidden ? benchmarkItems() :
+    [runs.get(active), ...[...runs.values()].filter(r=>r.id!==active)];
+  if(records.some(item=>item.id==='custom') && !confirm('This report includes your function, comments and test values. Save them in the HTML file?'))return;
+  const out = {...state, token:'', runs:records};
+  delete out.presets;
+  const data = JSON.stringify(out, cleanData).replaceAll('<','\\u003c');
+  page.querySelector('#data').textContent = '\nconst state='+data+';\n';
+  download('PatchPilot-review.html','<!doctype html>\n'+page.outerHTML,'text/html');
+}
+function notify(message='', theme=''){
+  $('feedback').hidden = !message;
+  $('feedback').className = theme;
+  $('feedback').textContent = message;
+}
+function setBusy(value, message=''){
+  busy = value;
+  document.querySelectorAll('button:not(#stop),select').forEach(el=>el.disabled=value);
+  $('feedback').setAttribute('aria-live','polite');
+  if(value || $('feedback').className==='busy') notify(message,value?'busy':'');
+}
+function page(name){
+  for(const tab of ['desk','bench','guide','reviews']) $(tab).hidden = tab!==name;
+  document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-selected',el.dataset.page===name));
+  $('save').hidden=!live || name==='reviews';
+  $('providerBar').hidden=!live || name==='guide';
+  $('compareModels').hidden=!usingCloud() || name!=='desk';
+  if(name==='bench') renderBenchmark();
+  notify();
+  window.scrollTo(0,0);
+}
+function resultStatus(item){
+  if(!pair(item)) return item.status;
+  const [a,b]=slots(item).map(k=>item[k]);
+  if(!a||!b)return 'partial';
+  return a.status==='verified' ? b.status : a.status;
+}
+function renderCases(){
+  const keys = live ? [...state.practical,...Object.keys(state.cases).filter(k=>!state.practical.includes(k))] : [...runs.keys()];
+  if(live && runs.has('custom')) keys.unshift('custom');
+  $('count').textContent=keys.length;
+  $('cases').replaceChildren();
+  keys.forEach((key,i)=>{
+    if(live && key!=='custom' && (key===state.practical[0] || key==='pagination')){
+      const heading=document.createElement('div');
+      heading.className='caseGroup';
+      heading.textContent=key==='pagination'?'Original ten':'Practical Python';
+      $('cases').append(heading);
+    }
+    const button=document.createElement('button');
+    const item=runs.get(key);
+    const title=key==='custom'?'My function':state.cases[key];
+    const status=item?resultStatus(item):'';
+    button.className='case';
+    button.setAttribute('aria-pressed',key===active);
+    button.title=title+(item?' · '+statuses[status]:'');
+    button.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+safe(title)+'<span class="dot '+status+'"></span>';
+    button.onclick=()=>{
+      if(item){notify(); select(key);}
+      else execute(key,'offline');
+    };
+    $('cases').append(button);
+  });
+  const chosen=$('cases').querySelector('[aria-pressed=true]');
+  if(chosen && $('cases').scrollWidth>$('cases').clientWidth){
+    $('cases').scrollLeft=chosen.offsetLeft-$('cases').offsetLeft-8;
+  }
+}
+const paths = [
+  'M12 3 2 21h20ZM12 9v5m0 3v.1',
+  'M3 12a9 9 0 1 1 3 6M3 5v7h7',
+  'M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6',
+  'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2'
+];
+function numbers(items, icons=false){
+  return '<div class="numbers">'+items.map(([label,value],i)=>
+    '<div class="metric card"><small>'+label+'</small><strong>'+safe(value)+'</strong>'+
+    (icons?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>':'')+
+    '</div>').join('')+'</div>';
+}
+function summary(item){
+  const r=current();
+  if(!pair(item)){
+    $('summary').innerHTML=numbers([['Initial failures',r.baseline.length-passes(r.baseline)+' / '+r.baseline.length],
+      ['Attempts',r.steps.length+' / '+r.limit],['Holdout passed',score(r.holdout)],['Run time',ms(r.ms)]],true);
+    return;
+  }
+  const grid=document.createElement('div');
+  grid.className='pairs';
+  for(const method of slots(item)){
+    const result=item[method];
+    const card=document.createElement(result?'button':'div');
+    card.className='pair card';
+    if(result){
+      const rows=result.steps.at(-1)?.results || result.baseline;
+      card.setAttribute('aria-pressed',method===selected);
+      card.innerHTML='<span class="spread">'+safe(nameOf(result))+badge(result.status)+'</span>'+
+        numbers([['Attempts',result.steps.length+' / '+result.limit],['Visible',score(rows)],
+                 ['Holdout',score(result.holdout)],['Run time',ms(result.ms)]]);
+      card.onclick=()=>{select(active,method); $('summary').querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+    }else{
+      card.innerHTML=badge('partial')+'<p>'+safe(item.errors?.[method]||item.error)+'</p>';
+    }
+    grid.append(card);
+  }
+  const note=document.createElement('div');
+  note.className='fine';
+  const [a,b]=slots(item).map(k=>item[k]);
+  note.textContent=a?.patch && a.patch===b?.patch ?
+    'Both methods found the same fix. Select a card to inspect its history.' :
+    'Each method starts from the same source and gets the same attempt limit.';
+  $('summary').replaceChildren(grid,note);
+}
+function select(key,method){
+  active=key;
+  const item=runs.get(active);
+  selected=method || (pair(item)?slots(item).filter(k=>item[k]).at(-1):item.mode);
+  const r=current();
+  $('title').textContent=r.title;
+  $('status').innerHTML=badge(r.status);
+  $('status').title='Final outcome for the selected method';
+  $('eyebrow').textContent=(pair(item)?'Comparison':'Repair review')+'   /   '+(active==='custom'?'My function':nameOf(r));
+  $('description').textContent=r.goal || state.descriptions[active] || 'Custom exercise · Bounded Python';
+  $('engine').textContent=nameOf(r)+(r.mode==='generate'?'':(' · '+r.candidates+(r.candidates===1?' possible edit':' possible edits')));
+  $('writeTip').hidden=!live || r.mode==='generate' || r.status==='clean';
+  $('writeHint').textContent=r.source.length>2000?'The model suggests a focused edit. PatchPilot tests the entire function before review.':'Generate a complete function with the selected AI model. Tests and developer approval still apply.';
+  $('file').textContent=r.file;
+  $('limit').value=r.limit;
+  $('mode').value=r.mode==='offline' && usingCloud()?'generate':r.mode;
+  $('diagnosis').textContent=r.diagnosis;
+  $('explain').hidden=!live || !r.ref;
+  $('answer').textContent=r.explanation?(r.explainedBy||'AI note')+' · '+r.explanation:'';
+  renderCases();
+  summary(item);
+  showStep(r.status==='rejected'?r.steps.length+1:r.steps.length);
+}
+
+function trace(r){
+  const steps=[{name:'Original',rows:r.baseline,source:r.source}];
+  r.steps.forEach((s,i)=>steps.push({name:'Attempt '+(i+1),rows:s.results,...s}));
+  if(r.holdout.length) steps.push({...steps.at(-1),name:'Holdout',rows:r.holdout});
+  return steps;
+}
+function showStep(i){
+  index=i;
+  showSource=false;
+  onlyFailures=false;
+  const views=trace(current());
+  $('steps').replaceChildren();
+  views.forEach((v,k)=>{
+    const button=document.createElement('button');
+    const good=!v.error && passes(v.rows)===v.rows.length;
+    button.className='step';
+    button.setAttribute('aria-pressed',k===i);
+    button.innerHTML='<span class="bullet '+(good?'pass':'fail')+'">'+(good?'✓':'×')+'</span><span>'+
+      v.name+'<small>'+(v.error?'Not tested':score(v.rows)+' passed')+'</small>'+
+      (v.label&&v.name!=='Holdout'?'<small>'+safe(v.label)+'</small>':'')+'</span>';
+    button.onclick=()=>{showStep(k); $('steps').children[k].focus({preventScroll:true});};
+    $('steps').append(button);
+  });
+  renderCode();
+  renderChecks();
+}
+function highlight(line){
+  const tokens=/("""[^"]*"""|#[^\n]*|\b(?:def|return|if|else|elif|and|or|not|True|False|for|while|in|continue|break|None|is)\b|\b\d+(?:\.\d+)?\b)/g;
+  return line.split(tokens).map((part,i)=>i%2===0?safe(part):
+    '<span class="'+(/^["#]/.test(part)?'doc':/^\d/.test(part)?'num':'kw')+'">'+safe(part)+'</span>').join('');
+}
+function renderCode(){
+  const r=current(), view=trace(r)[index];
+  const diff=view.diff && !showSource;
+  $('toggle').hidden=!view.diff;
+  $('toggle').textContent=diff?'View source':'View diff';
+  const eligible=r.patch && view.diff===r.patch;
+  $('startReview').hidden=!live || !eligible || !r.ref;
+  $('proposalLabel').textContent=eligible?(live?'Approval required':'Evidence only'):'';
+  $('copy').hidden=!!view.diff;
+  $('modelReason').hidden=!view.reason && !view.error;
+  $('modelReason').textContent=view.error || (view.reason?'AI note (check the diff) · '+view.reason:'');
+  $('caption').textContent=view.error?'Draft blocked · Showing original source':view.name+' · '+(diff?'Removed (−) and added (+)':index?'Proposed source':'Original source');
+  const lines=diff?view.diff.split('\n').slice(3,-1):view.source.split('\n').slice(0,-1).map(l=>' '+l);
+  let oldLine=1,newLine=1;
+  $('code').innerHTML=lines.map(line=>{
+    const op=line[0], color=op==='+'?'plus':op==='-'?'minus':'';
+    const num=op==='-'?oldLine:newLine;
+    if(op!=='-') newLine++;
+    if(op!=='+') oldLine++;
+    const body=line.slice(1);
+    return '<span class="'+color+'"><i>'+num+'</i><em>'+op+'</em>'+(color?safe(body):highlight(body))+'</span>';
+  }).join('');
+  const code=$('code');
+  const changes=[...code.children].filter((line,i,lines)=>line.className && !lines[i-1]?.className);
+  let position=0;
+  function jump(){
+    const line=changes[position];
+    if(line)code.scrollTop+=line.getBoundingClientRect().top-code.getBoundingClientRect().top-76;
+    position=(position+1)%Math.max(1,changes.length);
+  }
+  $('jump').hidden=!diff || lines.length<16 || !changes.length;
+  $('jump').textContent=changes.length>1?'Next change':'Show change';
+  $('jump').onclick=jump;
+  code.scrollTop=0;
+  code.scrollLeft=0;
+  if(!$('jump').hidden)jump();
+}
+function renderChecks(){
+  const view=trace(current())[index], rows=view.rows, passed=passes(rows);
+  $('checkTitle').textContent=view.name==='Holdout'?'Holdout tests':'Visible tests';
+  $('score').textContent=view.error?'Not run':score(rows)+' passed';
+  $('score').className=!view.error && passed===rows.length?'pass':'fail';
+  $('failed').hidden=passed===rows.length;
+  $('failed').setAttribute('aria-pressed',onlyFailures);
+  $('failed').textContent=onlyFailures?'Show all':'Failures only';
+  if(view.error){
+    $('tests').innerHTML='<tr><td colspan="4" class="draftError">'+safe(view.error)+'</td></tr>';
+    return;
+  }
+  $('tests').innerHTML=rows.filter(row=>!onlyFailures||!row.ok).map(row=>
+    '<tr class="'+(row.ok?'':'badrow')+'"><td>'+safe(row.call)+'</td><td>'+safe(row.expected)+'</td><td>'+
+    safe(row.actual)+'</td><td>'+(row.ok?'<span class="badge pass">✓ Pass</span>':'<span class="badge fail">× Fail</span>')+'</td></tr>').join('');
+}
+
+async function post(path,data){
+  const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Run-Token':state.token},body:JSON.stringify(data)});
+  if(response.status===403)throw Error('Session expired. Reload the page to connect again.');
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error || 'The request failed.');
+  return result;
+}
+async function execute(id,mode,custom=exercise,editing=false){
+  if(busy || !live)return;
+  const limit=Number($('limit').value);
+  const fields=providerFields(mode,(mode==='models'?'Compare with '+state.model+' · ':'')+(state.cases[id]||'Your custom function'),limit);
+  if(!fields)return;
+  const method=mode==='offline'?'offline search':mode==='models'?state.model+' and '+chosenName():chosenName();
+  setBusy(true,'Checking '+(state.cases[id]||'your function')+' with '+method+'…');
+  if(editing)$('labError').textContent='Testing with '+method+'…';
+  try{
+    const result=await post('/repair',{id,mode,limit,...fields,custom:id==='custom'?custom:undefined});
+    if(editing){
+      exercise=custom;
+      $('lab').close();
+      $('new').textContent='Edit my function';
+    }
+    runs.set(id,result);
+    select(id);
+    window.scrollTo(0,0);
+  }catch(err){
+    if(editing)$('labError').textContent=err.message;
+    else notify(err.message+' Previous result is still displayed.','error');
+  }finally{setBusy(false);}
+}
+async function explain(){
+  const r=current();
+  if(!r.ref||busy)return;
+  const fields=providerFields('explain',r.title);
+  if(!fields)return;
+  setBusy(true,'Asking '+chosenName()+' about the verified edit…');
+  $('explain').textContent='Asking AI…';
+  try{
+    const result=await post('/explain',{ref:r.ref,...fields});
+    r.explanation=result.text;
+    r.explainedBy=result.by||chosenName();
+    $('answer').textContent=r.explainedBy+' · '+result.text;
+  }catch(err){notify(err.message,'error');}
+  finally{setBusy(false);syncProvider($('provider').value);}
+}
+function benchmarkItems(){
+  if(batch)return batch;
+  return [...runs.values()].filter(item=>!live || item.id!=='custom');
+}
+function renderBenchmark(){
+  const items=benchmarkItems();
+  $('benchintro').textContent=(live?(batch?'Suite results':'Latest example results')+' · '+items.length+' of '+Object.keys(state.cases).length+' examples. ':'Saved results · '+items.length+' examples. ')+
+    'Local model · '+state.model+(live?' · Run the suite for a consistent attempt limit.':'');
+  const groups=new Map();
+  for(const item of items){
+    for(const slot of slots(item)){
+      const r=side(item,slot);
+      const label=r?nameOf(r):(item.mode==='models'?'Full function · ':'Rank edits · ')+(slot==='local'?item.local_model:item.model);
+      if(!groups.has(label))groups.set(label,{list:[],missing:0});
+      const group=groups.get(label);
+      if(r)group.list.push(r);else group.missing++;
+    }
+  }
+  const totals=[];
+  for(const [label,{list,missing}] of groups){
+    const mode=list[0]?.mode||'generate';
+    const good=list.filter(r=>r.status==='verified');
+    const n=list.length+missing;
+    const first=good.filter(r=>r.steps.length===1).length;
+    const duration=list.length?ms(list.reduce((total,r)=>total+r.ms,0)):'Unavailable';
+    const bars=[['First try',first],['Verified',good.length]].map(([name,value])=>
+      '<div class="barline"><span>'+name+'</span><progress value="'+value+'" max="'+n+
+      '" aria-label="'+safe(label)+' '+name+'"></progress><strong>'+value+' / '+n+'</strong></div>');
+    totals.push('<div class="card graph '+mode+'"><div class="spread"><h2>'+safe(label)+
+      '</h2><small>'+duration+' · '+list.reduce((count,r)=>count+r.steps.length,0)+' attempts</small></div>'+
+      bars.join('')+(missing?'<p class="fine">'+missing+' AI runs unavailable. Timing covers completed runs.</p>':'')+'</div>');
+  }
+  $('totals').innerHTML=totals.join('');
+  $('results').replaceChildren();
+  for(const item of items){
+    const [a,b]=slots(item).map(k=>side(item,k));
+    const cell=r=>r?badge(r.status)+'<small>'+safe(nameOf(r))+' · '+r.steps.length+' / '+r.limit+' attempts · '+ms(r.ms)+'</small>':r===null?badge('partial'):'—';
+    const match=a?.patch&&b?.patch?(a.patch===b.patch?'Same fix':'Different fixes'):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><strong>'+safe((a||b).title)+'</strong></td><td>'+cell(a)+'</td><td>'+
+      cell(b)+'</td><td>'+match+'</td><td><button class="tiny">Inspect →</button></td>';
+    tr.querySelector('button').onclick=()=>{runs.set(item.id,item);select(item.id);page('desk');};
+    tr.querySelector('button').disabled=busy;
+    $('results').append(tr);
+  }
+}
+async function runSuite(){
+  if(!live||busy)return;
+  const suite=$('suite').value;
+  const keys=Object.keys(state.cases).filter(k=>suite==='all'||state.practical.includes(k)===(suite==='practical'));
+  const mode=$('batchmode').value, limit=Number($('batchlimit').value);
+  const fields=providerFields(mode,'Benchmark · '+keys.length+' built-in examples ('+suite+')',keys.length*limit);
+  if(!fields)return;
+  stopRequested=false;
+  $('stop').hidden=false;
+  $('stop').disabled=false;
+  $('stop').textContent='Stop after case';
+  setBusy(true,'Starting benchmark…');
+  const results=[];
+  try{
+    for(const key of keys){
+      notify('Running '+(results.length+1)+' of '+keys.length+' · '+state.cases[key]+'…','busy');
+      const item=await post('/repair',{id:key,mode,limit,...fields});
+      results.push(item);
+      runs.set(key,item);
+      batch=results;
+      renderBenchmark();
+      if(fields.provider && item.error)throw Error(item.error);
+      if(stopRequested)break;
+    }
+    const count=results.filter(item=>item.error).length;
+    notify('Completed '+results.length+' of '+keys.length+' examples.'+(count?' AI unavailable on '+count+' examples.':'')+' Save report to keep this run.');
+  }catch(err){notify(err.message+' Completed examples are still available.','error');}
+  finally{
+    $('stop').hidden=true;
+    setBusy(false);
+    select(active);
+    renderBenchmark();
+  }
+}
+
+document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>el.dataset.page==='reviews'?reviewAction('list'):page(el.dataset.page));
+for(const id of ['limit','batchlimit']){
+  for(let i=1;i<=6;i++) $(id).add(new Option(i+' attempt'+(i===1?'':'s'),i));
+  $(id).value=3;
+}
+$('tools').hidden=$('new').hidden=$('batchtools').hidden=$('save').hidden=!live;
+for(const id of ['provider','labProvider']){
+  const picker=$(id);
+  picker.add(new Option('Local · '+state.model,'local'));
+  for(const m of state.cloudModels)picker.add(new Option('Groq · '+m.replace('openai/gpt-oss-','GPT-OSS ').toUpperCase(),m));
+  picker.onchange=()=>{syncProvider(picker.value,true);notify();};
+}
+$('providerBar').hidden=!live;
+syncProvider('local');
+$('compareModels').onclick=()=>execute(active,'models');
+$('checkGroq').onclick=checkGroq;
+$('generate').onclick=()=>execute(active,'generate');
+$('go').onclick=()=>execute(active,$('mode').value);
+$('compare').onclick=()=>execute(active,'compare');
+$('toggle').onclick=()=>{showSource=!showSource;renderCode();};
+$('failed').onclick=()=>{onlyFailures=!onlyFailures;renderChecks();};
+$('explain').onclick=explain;
+$('batch').onclick=runSuite;
+$('stop').onclick=()=>{stopRequested=true;$('stop').disabled=true;$('stop').textContent='Stopping…';};
+$('save').onclick=saveReport;
+$('export').onclick=()=>download(active+'.json',JSON.stringify(runs.get(active),cleanData,2),'application/json');
+$('copy').onclick=async()=>{
+  const view=trace(current())[index];
+  try{
+    await navigator.clipboard.writeText(view.diff&&!showSource?view.diff:view.source);
+    $('copy').textContent='Copied';
+    setTimeout(()=>$('copy').textContent='Copy',1400);
+  }catch{notify('Clipboard unavailable. Select the code and use Ctrl+C.','error');}
+};
+function sourceSize(){
+  const text=$('source').value;
+  const length=Array.from(text.replace(/\n+$/,'')).length+1;
+  $('sizeHint').textContent=length.toLocaleString('en-US')+' / 8,000';
+  $('source').setCustomValidity(length>8000?'Allow space for the final newline.':'');
+}
+$('source').oninput=sourceSize;
+sourceSize();
+for(const key of Object.keys(state.presets||{}))$('preset').add(new Option(state.cases[key],key));
+$('loadPreset').onclick=()=>{
+  const preset=state.presets?.[$('preset').value];
+  if(!preset){$('labError').textContent='Choose an example first.';return;}
+  if(!confirm('Replace the current editor contents and both test groups with the selected example?'))return;
+  $('source').value=preset.source;
+  $('visible').value=preset.checks;
+  $('holdout').value=preset.holdout;
+  $('goal').value=preset.goal;
+  $('source').scrollTop=0;
+  $('labError').textContent='';
+  sourceSize();
+};
+$('new').onclick=()=>{$('labError').textContent='';$('lab').showModal();};
+$('close').onclick=()=>$('lab').close();
+$('lab').oncancel=e=>{if(busy)e.preventDefault();};
+$('import').onclick=()=>$('upload').click();
+$('upload').onchange=async()=>{
+  const file=$('upload').files[0];
+  if(!file)return;
+  $('upload').value='';
+  try{
+    if(!file.name.toLowerCase().endsWith('.py')||file.size>32768)throw Error('Choose a UTF-8 .py file up to 32 KiB.');
+    const source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()).replaceAll('\r\n','\n');
+    if(Array.from(source.replace(/\n+$/,'')).length>=8000)throw Error('Choose a function up to 8,000 characters including its final newline.');
+    $('source').value=source;
+    sourceSize();
+    $('labError').textContent='';
+  }catch(err){$('labError').textContent=err.message;}
+};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  try{
+    // Preserve the distinction between an integer and a decimal in the Python test data.
+    const custom={source:$('source').value,goal:$('goal').value,checks:$('visible').value,holdout:$('holdout').value};
+    JSON.parse(custom.checks);
+    JSON.parse(custom.holdout);
+    execute('custom',$('labMethod').value,custom,true);
+  }catch{$('labError').textContent='Check JSON brackets, commas and lowercase true/false in both test boxes.';}
+};
+async function health(){
+  if(!live){$('health').textContent='Saved report';return;}
+  let ready=false;
+  try{ready=(await (await fetch('/health')).json()).ready;}catch{}
+  $('health').textContent=ready?'Ollama ready':'Ollama offline';
+  $('health').className='pill '+(ready?'ready':'missing');
+  $('health').title=ready?'Installed in local Ollama':'Local model unavailable. Offline search still works.';
+}
+select(state.runs[0].id);
+health();
+
+
+// Review UI only submits intent. Approval is collected separately on the host desktop.
+const reviewStates={
+  pending:'Awaiting developer', changes:'Changes requested', blocked:'Tests failed',
+  escalated:'External review needed', applied:'Applied locally', rejected:'Rejected',
+  needs_rollback:'Recovery required', rolled_back:'Rolled back', failed:'Apply failed', conflict:'Manual recovery needed'
+};
+let ticket=null;
+let reviewer='';
+const reviewLabel=s=>'<span class="badge '+(s==='applied'?'pass':s==='pending'?'waiting':
+  ['blocked','conflict','failed'].includes(s)?'fail':'partial')+'">'+safe(reviewStates[s]||s)+'</span>';
+const when=iso=>safe(new Date(iso).toLocaleString());
+function renderQueue(items){
+  ticket=null;
+  $('reviewTitle').textContent='Reviews';
+  $('queue').textContent='Refresh';
+  $('reviewContent').innerHTML='<p>Reviews and recovery copies stay on this computer. Every apply and rollback requires a separate desktop decision.</p>'+
+    (items.length?'<div class="card table"><table><thead><tr><th>Proposal</th><th>Local file</th><th>Risk</th><th>State</th><th>Updated</th><th></th></tr></thead><tbody>'+
+      items.map((r,i)=>'<tr><td>'+safe(r.id)+' · v'+r.revision+'</td><td>'+safe(r.file)+'</td><td>'+safe(r.risk)+'</td><td>'+
+        reviewLabel(r.state)+'</td><td>'+when(r.updated)+'</td><td><button class="tiny" data-open="'+i+'">Open →</button></td></tr>').join('')+
+      '</tbody></table></div>':'<article class="card extra"><h2>No proposals yet</h2><p>Open a passing edit in Workbench and select Review proposal.</p></article>');
+  $('reviewContent').querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>reviewAction('read',{id:items[el.dataset.open].id}));
+}
+function formattedDiff(diff){
+  return '<pre class="changeSet" tabindex="0">'+diff.trimEnd().split('\n').map(line=>{
+    const cls=line.startsWith('+')?'add':line.startsWith('-')?'del':'';
+    return '<span class="'+cls+'">'+safe(line)+'</span>';
+  }).join('')+'</pre>';
+}
+function reviewTable(rows,baseline){
+  if(!rows.length)return '<p>Not run. Visible tests must pass first.</p>';
+  return '<div class="table"><table><thead><tr><th>Call</th><th>Expected</th>'+(baseline?'<th>Before</th>':'')+
+    '<th>Proposed</th><th>Result</th></tr></thead><tbody>'+rows.map((r,i)=>
+    '<tr><td><code>'+safe(r.call)+'</code></td><td>'+safe(r.expected)+'</td>'+
+    (baseline?'<td>'+safe(baseline[i].actual)+'</td>':'')+'<td>'+safe(r.actual)+'</td><td>'+
+    (r.ok?'Pass':baseline?.[i].ok?'Regression':'Fail')+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function renderTicket(d){
+  ticket=d;
+  const e=d.evidence, canEdit=['pending','changes','blocked','escalated'].includes(d.state);
+  const apply=d.state==='pending', undo=['applied','needs_rollback'].includes(d.state);
+  const decision=apply?'Approve & apply':'Review rollback';
+  const effect=d.creates?'Create a new working copy':'Replace the matching workspace file';
+  $('reviewTitle').textContent=d.title;
+  $('queue').textContent='All reviews';
+  const notices={
+    pending:'Check the exact change and tests below. Nothing has been applied.',
+    changes:'Approval is paused. Submit a new revision and rerun the tests.',
+    blocked:'Edit and retest the proposal. A failed test prevents approval.',
+    escalated:'Sensitive operations require a separate senior review. PatchPilot cannot apply this revision.',
+    rejected:'Closed without applying a change. Run the repair again for a new proposal.',
+    applied:'This change was applied locally. Rollback requires a new desktop confirmation.',
+    rolled_back:'The previous workspace state was restored.',
+    failed:'The operation did not complete. Verify your files before opening a new proposal.',
+    needs_rollback:'An interrupted operation could not be verified. Review the recovery copy before rolling back.',
+    conflict:'The file changed or the operation could not finish safely. Check your local file and the history. Rerun your current source for a fresh review.'
+  };
+  $('reviewContent').innerHTML=
+    '<div class="spread reviewline"><div class="inline">'+reviewLabel(d.state)+'<strong>'+safe(d.id)+' · Revision '+d.revision+
+      '</strong></div><span>'+safe(d.method)+' · '+d.attempts+(d.attempts===1?' initial attempt · ':' initial attempts · ')+safe(d.author)+'</span></div>'+
+    '<div class="reviewgrid"><div class="reviewstack"><article class="card reviewbox">'+
+    '<h2>What failed?</h2><p>'+safe(d.issue)+'</p><h2>Why it matters</h2><p>'+safe(d.reason)+'</p>'+
+    '<h2>Proposed correction</h2><p>'+safe(d.rationale)+'</p></article>'+
+    '<article class="card"><div class="spread panelhead"><h2>Exact change</h2><code>'+safe(d.target)+'</code></div>'+
+    formattedDiff(d.diff)+'<details class="panelhead"><summary>Full proposed source and file fingerprints</summary>'+
+    '<pre class="fullSource">'+safe(d.candidate)+'</pre><p>Original · '+safe(d.original_hash)+'</p><p>Proposed · '+safe(d.new_hash)+'</p></details></article>'+
+    '<article class="card"><div class="spread panelhead"><h2>Test evidence</h2><span class="badge '+(e.passed?'pass':'fail')+'">'+
+    e.regressions.length+' regressions</span></div><div class="panelhead">Visible · '+score(e.visible)+' passed</div>'+
+    reviewTable(e.visible,e.baseline)+'<div class="panelhead">Holdout · '+score(e.final)+'</div>'+reviewTable(e.final)+'</article>'+
+    '<article class="card reviewbox"><h2>Decision history</h2>'+d.history.map(h=>
+    '<div class="historyentry"><div class="spread"><strong>'+safe(h.event)+'</strong><small>v'+h.revision+' · '+when(h.at)+'</small></div><p>'+
+      safe(h.actor)+(h.note?' · '+safe(h.note):'')+'</p>'+
+      (h.diff?'<details><summary>View revision '+h.revision+'</summary>'+formattedDiff(h.diff)+'</details>':'')+'</div>').join('')+'</article></div>'+
+    '<div class="reviewstack"><article class="card reviewbox"><div class="spread"><h2>Impact</h2><span class="badge partial">'+safe(d.risk)+' risk</span></div>'+
+    '<p><strong>'+safe(effect)+'</strong></p><code>'+safe(d.target)+'</code>'+
+    '<p>One file. External callers, integrations and production behavior are untested. Risk is a rule-based estimate.</p>'+
+    '<p>A file opened from elsewhere stays untouched. No commit, merge or deployment.</p></article>'+
+    '<article class="card reviewbox decision"><h2>Developer decision</h2><p>'+safe(notices[d.state]||d.state)+'</p>'+
+    (d.feedback?'<p><strong>Feedback</strong> · '+safe(d.feedback)+'</p>':'')+
+    (canEdit||undo?'<label>Reviewer name<input id="actor" maxlength="64" placeholder="Your name" autocomplete="off"></label>':'')+
+    (apply||undo?'<label class="ack"><input id="ack" type="checkbox"><span>'+
+    (undo?(d.creates?'I reviewed this revision and want to remove its created file.':'I reviewed this revision and want to restore the saved original.'):
+    'I reviewed this exact revision, test results and risks. I authorize this local file change.')+
+    '</span></label><button class="primary" id="decide">'+decision+' →</button><p class="fine">Confirm once more in the desktop window. Closing it cancels.</p>':'')+
+    (canEdit?'<label>Feedback<textarea id="note" maxlength="1000" rows="3" placeholder="What needs to change?"></textarea></label>'+
+    '<div class="inline"><button id="request">Request changes</button><button id="reject">Reject</button></div>'+
+    (d.state==='changes'?'<button id="rewrite" class="outline">Generate a revised function</button><button id="suggest">Rank an alternative edit</button><p class="fine">Uses the model selected above. Keep private test inputs and sensitive details out of feedback.</p>':'')+
+    '<button id="edit">Edit & retest</button>':'')+
+    (d.state==='applied'?'<div class="inline"><button id="py">Save .py</button><button id="patch">Download patch</button></div>':'')+
+    '<div id="reviewError" role="alert"></div></article></div></div>';
+  if($('actor')){
+    $('actor').value=reviewer;
+    $('actor').oninput=()=>reviewer=$('actor').value.trim();
+  }
+  if($('decide')) $('decide').onclick=()=>{
+    if(!$('ack').checked){$('reviewError').textContent='Review the change and tick the confirmation box first.';return;}
+    reviewAction(undo?'rollback':'apply',{reviewed:true,fingerprint:d.fingerprint});
+  };
+  if(d.state==='applied'){
+    $('py').onclick=()=>download('approved_'+d.file,d.candidate);
+    $('patch').onclick=()=>download(d.file+'.patch',d.diff);
+  }
+  if(canEdit){
+    $('request').onclick=()=>reviewAction('request',{note:$('note').value});
+    $('reject').onclick=()=>reviewAction('reject',{note:$('note').value});
+    if($('rewrite')) $('rewrite').onclick=()=>reviewAction('rewrite');
+    if($('suggest')) $('suggest').onclick=()=>reviewAction('suggest');
+    $('edit').onclick=()=>{
+      if(!reviewer){$('reviewError').textContent='Enter your reviewer name first.';$('actor').focus();return;}
+      $('revisionText').value=d.candidate;
+      $('revisionError').textContent='';
+      $('revision').showModal();
+    };
+  }
+}
+async function reviewAction(action,fields={}){
+  if(busy||!live)return;
+  const decision=['apply','rollback'].includes(action);
+  const start=['list','read','start'].includes(action);
+  if(!start&&!reviewer){
+    const msg='Enter your reviewer name before recording a decision.';
+    if($('revision').open)$('revisionError').textContent=msg;
+    else{$('reviewError').textContent=msg;$('actor').focus();}
+    return;
+  }
+  const payload=start?{action,...fields}:{action,id:ticket.id,tag:ticket.tag,actor:reviewer,...fields};
+  if(action==='rewrite'||action==='suggest'){
+    const provider=providerFields(action,ticket.title+' · revision '+ticket.revision);
+    if(!provider)return;
+    Object.assign(payload,provider);
+  }
+  if(decision)$('ack').checked=false;
+  setBusy(true,decision?'Waiting for desktop confirmation. Check the file path and exact change.':'Loading review and checking evidence…');
+  if(action==='rewrite')notify('Generating a revised function from your feedback, then rerunning the original tests…','busy');
+  if($('revision').open)$('revisionError').textContent='Running tests…';
+  try{
+    const data=await post('/review',payload);
+    if($('revision').open)$('revision').close();
+    page('reviews');
+    if(action==='list')renderQueue(data.tickets);
+    else{
+      renderTicket(data);
+      if(decision && data.history[0].event.includes('cancelled'))notify('Confirmation cancelled. No file change.');
+    }
+  }catch(err){
+    if($('revision').open)$('revisionError').textContent=err.message;
+    else if(!start && $('reviewError'))$('reviewError').textContent=err.message;
+    else notify(err.message,'error');
+  }finally{setBusy(false);}
+}
+$('reviewsTab').hidden=!live;
+$('startReview').onclick=()=>reviewAction('start',{ref:current().ref});
+$('queue').onclick=()=>reviewAction('list');
+$('revisionCancel').onclick=()=>$('revision').close();
+$('revision').oncancel=e=>{if(busy)e.preventDefault();};
+$('revisionSubmit').onclick=()=>reviewAction('revise',{candidate:$('revisionText').value});
+</script>
+</body></html>

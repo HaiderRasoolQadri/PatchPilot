@@ -1,0 +1,253 @@
+{
+  "project": "parcel_shop",
+  "version": "963f32c153f48e95a7a6fd67246279111227f91721bfcb9ace24d01525572654",
+  "creates": true,
+  "files": [
+    {
+      "path": "shop/__init__.py",
+      "role": "Source",
+      "functions": 0,
+      "imports": [],
+      "symbols": []
+    },
+    {
+      "path": "shop/checkout.py",
+      "role": "Source",
+      "functions": 1,
+      "imports": [
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "symbols": [
+        "receipt · L5"
+      ]
+    },
+    {
+      "path": "shop/delivery.py",
+      "role": "Source",
+      "functions": 1,
+      "imports": [],
+      "symbols": [
+        "delivery_fee · L1"
+      ]
+    },
+    {
+      "path": "shop/discounts.py",
+      "role": "Source",
+      "functions": 1,
+      "imports": [],
+      "symbols": [
+        "member_price · L1"
+      ]
+    },
+    {
+      "path": "tests/test_checkout.py",
+      "role": "Tests",
+      "functions": 5,
+      "imports": [
+        "unittest",
+        "shop.checkout.receipt",
+        "shop.delivery.delivery_fee",
+        "shop.discounts.member_price"
+      ],
+      "symbols": [
+        "CheckoutTests · L8",
+        "test_member_saves_two_dollars · L9",
+        "test_free_delivery_boundary · L12",
+        "test_combined_receipt · L15",
+        "test_small_basket · L19",
+        "test_guest · L22"
+      ]
+    },
+    {
+      "path": "tests/test_holdout.py",
+      "role": "Tests",
+      "functions": 3,
+      "imports": [
+        "unittest",
+        "shop.checkout.receipt"
+      ],
+      "symbols": [
+        "CheckoutBoundaries · L6",
+        "test_just_below_free_delivery · L7",
+        "test_first_member_discount · L10",
+        "test_guest_at_threshold · L13"
+      ]
+    }
+  ],
+  "method": "Offline search",
+  "tests": 8,
+  "attempts": 15,
+  "visible": [
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_member_saves_two_dollars",
+      "ok": false,
+      "trace": [
+        "shop.discounts.member_price"
+      ],
+      "expected": "3000",
+      "actual": "3400"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_free_delivery_boundary",
+      "ok": false,
+      "trace": [
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "0",
+      "actual": "450"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_combined_receipt",
+      "ok": false,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "{'items': 4800, 'delivery': 0, 'total': 4800}",
+      "actual": "{'items': 5200, 'delivery': 450, 'total': 5650}"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_small_basket",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "1450",
+      "actual": "1450"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_guest",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "6200",
+      "actual": "6200"
+    }
+  ],
+  "final": [
+    {
+      "call": "tests/test_holdout.py::CheckoutBoundaries.test_just_below_free_delivery",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "5249",
+      "actual": "5249"
+    },
+    {
+      "call": "tests/test_holdout.py::CheckoutBoundaries.test_first_member_discount",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "2750",
+      "actual": "2750"
+    },
+    {
+      "call": "tests/test_holdout.py::CheckoutBoundaries.test_guest_at_threshold",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "5000",
+      "actual": "5000"
+    }
+  ],
+  "edits": [
+    {
+      "path": "shop/delivery.py",
+      "function": "shop.delivery.delivery_fee",
+      "line": 3,
+      "before": "    if cents > 5000:\n",
+      "after": "    if cents >= 5000:\n",
+      "label": "> → >="
+    },
+    {
+      "path": "shop/discounts.py",
+      "function": "shop.discounts.member_price",
+      "line": 4,
+      "before": "        return cents + 200\n",
+      "after": "        return cents - 200\n",
+      "label": "+ → -"
+    }
+  ],
+  "dependencies": {
+    "shop.checkout.receipt": [
+      "shop.discounts.member_price",
+      "shop.delivery.delivery_fee"
+    ],
+    "shop.delivery.delivery_fee": [],
+    "shop.discounts.member_price": []
+  },
+  "holdouts": 3,
+  "reserved": "explicit",
+  "results": [
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_member_saves_two_dollars",
+      "ok": true,
+      "trace": [
+        "shop.discounts.member_price"
+      ],
+      "expected": "3000",
+      "actual": "3000"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_free_delivery_boundary",
+      "ok": true,
+      "trace": [
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_combined_receipt",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "{'items': 4800, 'delivery': 0, 'total': 4800}",
+      "actual": "{'items': 4800, 'delivery': 0, 'total': 4800}"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_small_basket",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "1450",
+      "actual": "1450"
+    },
+    {
+      "call": "tests/test_checkout.py::CheckoutTests.test_guest",
+      "ok": true,
+      "trace": [
+        "shop.checkout.receipt",
+        "shop.discounts.member_price",
+        "shop.delivery.delivery_fee"
+      ],
+      "expected": "6200",
+      "actual": "6200"
+    }
+  ],
+  "status": "verified",
+  "message": "The full test suite passed. Review every change before applying.",
+  "diff": "--- a/shop/delivery.py\n+++ b/shop/delivery.py\n@@ -1,5 +1,5 @@\n def delivery_fee(cents):\n     \"\"\"Delivery is free at 5000 cents or more, before discounts.\"\"\"\n-    if cents > 5000:\n+    if cents >= 5000:\n         return 0\n     return 450\n--- a/shop/discounts.py\n+++ b/shop/discounts.py\n@@ -1,5 +1,5 @@\n def member_price(cents, member):\n     \"\"\"Members save 200 cents on eligible baskets of 2500 cents or more.\"\"\"\n     if member and cents >= 2500:\n-        return cents + 200\n+        return cents - 200\n     return cents\n"
+}

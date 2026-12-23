@@ -1,0 +1,909 @@
+[
+  {
+    "id": "pagination",
+    "title": "Page count",
+    "file": "examples/pagination.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def page_count(items, page_size):\n    \"\"\"Count pages, including a partial last page. Page size is positive.\"\"\"\n    return (items + page_size + 1) // page_size\n",
+    "baseline": [
+      {
+        "call": "page_count(0, 10)",
+        "expected": "0",
+        "actual": "1",
+        "ok": false
+      },
+      {
+        "call": "page_count(1, 10)",
+        "expected": "1",
+        "actual": "1",
+        "ok": true
+      },
+      {
+        "call": "page_count(9, 10)",
+        "expected": "1",
+        "actual": "2",
+        "ok": false
+      },
+      {
+        "call": "page_count(10, 10)",
+        "expected": "1",
+        "actual": "2",
+        "ok": false
+      },
+      {
+        "call": "page_count(11, 10)",
+        "expected": "2",
+        "actual": "2",
+        "ok": true
+      },
+      {
+        "call": "page_count(25, 10)",
+        "expected": "3",
+        "actual": "3",
+        "ok": true
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/pagination.py\n+++ b/examples/pagination.py\n@@ -1,3 +1,3 @@\n def page_count(items, page_size):\n     \"\"\"Count pages, including a partial last page. Page size is positive.\"\"\"\n-    return (items + page_size + 1) // page_size\n+    return (items + page_size) // page_size\n",
+        "source": "def page_count(items, page_size):\n    \"\"\"Count pages, including a partial last page. Page size is positive.\"\"\"\n    return (items + page_size) // page_size\n",
+        "results": [
+          {
+            "call": "page_count(0, 10)",
+            "expected": "0",
+            "actual": "1",
+            "ok": false
+          },
+          {
+            "call": "page_count(1, 10)",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+          },
+          {
+            "call": "page_count(9, 10)",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+          },
+          {
+            "call": "page_count(10, 10)",
+            "expected": "1",
+            "actual": "2",
+            "ok": false
+          },
+          {
+            "call": "page_count(11, 10)",
+            "expected": "2",
+            "actual": "2",
+            "ok": true
+          },
+          {
+            "call": "page_count(25, 10)",
+            "expected": "3",
+            "actual": "3",
+            "ok": true
+          }
+        ],
+        "reason": "Fixed division to addition before integer division for correct partial last page count."
+      },
+      {
+        "label": "Draft blocked",
+        "error": "The same function failed previously. Use a different approach.",
+        "results": [],
+        "source": "def page_count(items, page_size):\n    \"\"\"Count pages, including a partial last page. Page size is positive.\"\"\"\n    return (items + page_size + 1) // page_size\n",
+        "diff": ""
+      },
+      {
+        "label": "Fresh implementation",
+        "diff": "--- a/examples/pagination.py\n+++ b/examples/pagination.py\n@@ -1,3 +1,5 @@\n def page_count(items, page_size):\n-    \"\"\"Count pages, including a partial last page. Page size is positive.\"\"\"\n-    return (items + page_size + 1) // page_size\n+    'Count pages, including a partial last page. Page size is positive.'\n+    if items <= 0:\n+        return 0\n+    return -(-items // page_size)\n",
+        "source": "def page_count(items, page_size):\n    'Count pages, including a partial last page. Page size is positive.'\n    if items <= 0:\n        return 0\n    return -(-items // page_size)\n",
+        "results": [
+          {
+            "call": "page_count(0, 10)",
+            "expected": "0",
+            "actual": "0",
+            "ok": true
+          },
+          {
+            "call": "page_count(1, 10)",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+          },
+          {
+            "call": "page_count(9, 10)",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+          },
+          {
+            "call": "page_count(10, 10)",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+          },
+          {
+            "call": "page_count(11, 10)",
+            "expected": "2",
+            "actual": "2",
+            "ok": true
+          },
+          {
+            "call": "page_count(25, 10)",
+            "expected": "3",
+            "actual": "3",
+            "ok": true
+          }
+        ],
+        "reason": "Original implementation did not correctly account for the case where items are less than page_size."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "page_count(3, 1)",
+        "expected": "3",
+        "actual": "3",
+        "ok": true
+      },
+      {
+        "call": "page_count(14, 7)",
+        "expected": "2",
+        "actual": "2",
+        "ok": true
+      },
+      {
+        "call": "page_count(13, 7)",
+        "expected": "2",
+        "actual": "2",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/pagination.py\n+++ b/examples/pagination.py\n@@ -1,3 +1,5 @@\n def page_count(items, page_size):\n-    \"\"\"Count pages, including a partial last page. Page size is positive.\"\"\"\n-    return (items + page_size + 1) // page_size\n+    'Count pages, including a partial last page. Page size is positive.'\n+    if items <= 0:\n+        return 0\n+    return -(-items // page_size)\n",
+    "goal": "Count pages without adding a blank page when the last page is full.",
+    "diagnosis": "page_count(0, 10) returned 1. After the change it returns 0, the expected value. All 3 holdout checks passed.",
+    "ms": 69890
+  },
+  {
+    "id": "shipping",
+    "title": "Free shipping",
+    "file": "examples/shipping.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def shipping_fee(subtotal):\n    \"\"\"Standard delivery costs Rs 180. Orders of Rs 3000 or more ship free.\"\"\"\n    if subtotal > 3000:\n        return 0\n    return 180\n",
+    "baseline": [
+      {
+        "call": "shipping_fee(0)",
+        "expected": "180",
+        "actual": "180",
+        "ok": true
+      },
+      {
+        "call": "shipping_fee(2999)",
+        "expected": "180",
+        "actual": "180",
+        "ok": true
+      },
+      {
+        "call": "shipping_fee(3000)",
+        "expected": "0",
+        "actual": "180",
+        "ok": false
+      },
+      {
+        "call": "shipping_fee(3001)",
+        "expected": "0",
+        "actual": "0",
+        "ok": true
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/shipping.py\n+++ b/examples/shipping.py\n@@ -1,5 +1,5 @@\n def shipping_fee(subtotal):\n     \"\"\"Standard delivery costs Rs 180. Orders of Rs 3000 or more ship free.\"\"\"\n-    if subtotal > 3000:\n+    if subtotal >= 3000:\n         return 0\n     return 180\n",
+        "source": "def shipping_fee(subtotal):\n    \"\"\"Standard delivery costs Rs 180. Orders of Rs 3000 or more ship free.\"\"\"\n    if subtotal >= 3000:\n        return 0\n    return 180\n",
+        "results": [
+          {
+            "call": "shipping_fee(0)",
+            "expected": "180",
+            "actual": "180",
+            "ok": true
+          },
+          {
+            "call": "shipping_fee(2999)",
+            "expected": "180",
+            "actual": "180",
+            "ok": true
+          },
+          {
+            "call": "shipping_fee(3000)",
+            "expected": "0",
+            "actual": "0",
+            "ok": true
+          },
+          {
+            "call": "shipping_fee(3001)",
+            "expected": "0",
+            "actual": "0",
+            "ok": true
+          }
+        ],
+        "reason": "Fixed the condition to check if subtotal is greater than or equal to 3000 for free shipping."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "shipping_fee(1)",
+        "expected": "180",
+        "actual": "180",
+        "ok": true
+      },
+      {
+        "call": "shipping_fee(20000)",
+        "expected": "0",
+        "actual": "0",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/shipping.py\n+++ b/examples/shipping.py\n@@ -1,5 +1,5 @@\n def shipping_fee(subtotal):\n     \"\"\"Standard delivery costs Rs 180. Orders of Rs 3000 or more ship free.\"\"\"\n-    if subtotal > 3000:\n+    if subtotal >= 3000:\n         return 0\n     return 180\n",
+    "goal": "Orders of Rs 3,000 or more qualify for free shipping.",
+    "diagnosis": "shipping_fee(3000) returned 180. After the change it returns 0, the expected value. All 2 holdout checks passed.",
+    "ms": 20969
+  },
+  {
+    "id": "coupons",
+    "title": "Coupon eligibility",
+    "file": "examples/coupons.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def can_redeem(active, expired):\n    \"\"\"Only active, unexpired coupons can be redeemed.\"\"\"\n    return active or not expired\n",
+    "baseline": [
+      {
+        "call": "can_redeem(True, False)",
+        "expected": "True",
+        "actual": "True",
+        "ok": true
+      },
+      {
+        "call": "can_redeem(False, False)",
+        "expected": "False",
+        "actual": "True",
+        "ok": false
+      },
+      {
+        "call": "can_redeem(True, True)",
+        "expected": "False",
+        "actual": "True",
+        "ok": false
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/coupons.py\n+++ b/examples/coupons.py\n@@ -1,3 +1,3 @@\n def can_redeem(active, expired):\n     \"\"\"Only active, unexpired coupons can be redeemed.\"\"\"\n-    return active or not expired\n+    return active and not expired\n",
+        "source": "def can_redeem(active, expired):\n    \"\"\"Only active, unexpired coupons can be redeemed.\"\"\"\n    return active and not expired\n",
+        "results": [
+          {
+            "call": "can_redeem(True, False)",
+            "expected": "True",
+            "actual": "True",
+            "ok": true
+          },
+          {
+            "call": "can_redeem(False, False)",
+            "expected": "False",
+            "actual": "False",
+            "ok": true
+          },
+          {
+            "call": "can_redeem(True, True)",
+            "expected": "False",
+            "actual": "False",
+            "ok": true
+          }
+        ],
+        "reason": "Fixed the logical operator to ensure both conditions are met for redemption."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "can_redeem(False, True)",
+        "expected": "False",
+        "actual": "False",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/coupons.py\n+++ b/examples/coupons.py\n@@ -1,3 +1,3 @@\n def can_redeem(active, expired):\n     \"\"\"Only active, unexpired coupons can be redeemed.\"\"\"\n-    return active or not expired\n+    return active and not expired\n",
+    "goal": "A coupon must be active and unexpired to be redeemable.",
+    "diagnosis": "can_redeem(False, False) returned True. After the change it returns False, the expected value. All 1 holdout checks passed.",
+    "ms": 14156
+  },
+  {
+    "id": "discount",
+    "title": "Discount cap",
+    "file": "examples/discount.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def discount(subtotal):\n    \"\"\"Apply 10% off in whole rupees, capped at Rs 500.\"\"\"\n    return max(subtotal // 10, 500)\n",
+    "baseline": [
+      {
+        "call": "discount(0)",
+        "expected": "0",
+        "actual": "500",
+        "ok": false
+      },
+      {
+        "call": "discount(109)",
+        "expected": "10",
+        "actual": "500",
+        "ok": false
+      },
+      {
+        "call": "discount(5000)",
+        "expected": "500",
+        "actual": "500",
+        "ok": true
+      },
+      {
+        "call": "discount(6000)",
+        "expected": "500",
+        "actual": "600",
+        "ok": false
+      }
+    ],
+    "steps": [
+      {
+        "label": "Draft blocked",
+        "error": "The function is unchanged. Provide a correction to its logic.",
+        "results": [],
+        "source": "def discount(subtotal):\n    \"\"\"Apply 10% off in whole rupees, capped at Rs 500.\"\"\"\n    return max(subtotal // 10, 500)\n",
+        "diff": ""
+      },
+      {
+        "label": "Draft blocked",
+        "error": "The function is unchanged. Provide a correction to its logic.",
+        "results": [],
+        "source": "def discount(subtotal):\n    \"\"\"Apply 10% off in whole rupees, capped at Rs 500.\"\"\"\n    return max(subtotal // 10, 500)\n",
+        "diff": ""
+      },
+      {
+        "label": "Fresh implementation",
+        "diff": "--- a/examples/discount.py\n+++ b/examples/discount.py\n@@ -1,3 +1,6 @@\n def discount(subtotal):\n-    \"\"\"Apply 10% off in whole rupees, capped at Rs 500.\"\"\"\n-    return max(subtotal // 10, 500)\n+    'Apply 10% off in whole rupees, capped at Rs 500.'\n+    disc = subtotal * 0.1 // 1\n+    if subtotal >= 500:\n+        disc = 500\n+    return disc\n",
+        "source": "def discount(subtotal):\n    'Apply 10% off in whole rupees, capped at Rs 500.'\n    disc = subtotal * 0.1 // 1\n    if subtotal >= 500:\n        disc = 500\n    return disc\n",
+        "results": [
+          {
+            "call": "discount(0)",
+            "expected": "0",
+            "actual": "0.0",
+            "ok": false
+          },
+          {
+            "call": "discount(109)",
+            "expected": "10",
+            "actual": "10.0",
+            "ok": false
+          },
+          {
+            "call": "discount(5000)",
+            "expected": "500",
+            "actual": "500",
+            "ok": true
+          },
+          {
+            "call": "discount(6000)",
+            "expected": "500",
+            "actual": "500",
+            "ok": true
+          }
+        ],
+        "reason": "Original implementation did not correctly apply the 10% discount and did not cap the discount at Rs 500."
+      }
+    ],
+    "status": "unresolved",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [],
+    "patch": "",
+    "goal": "Apply a 10% discount in whole rupees, capped at Rs 500.",
+    "diagnosis": "No generated function passed all checks within the attempt limit. Inspect the drafts or clarify the task.",
+    "ms": 72250
+  },
+  {
+    "id": "timesheet",
+    "title": "Time conversion",
+    "file": "examples/timesheet.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def total_minutes(hours, minutes):\n    \"\"\"Convert nonnegative hours and remaining minutes into total minutes.\"\"\"\n    return hours * 60 - minutes\n",
+    "baseline": [
+      {
+        "call": "total_minutes(0, 15)",
+        "expected": "15",
+        "actual": "-15",
+        "ok": false
+      },
+      {
+        "call": "total_minutes(1, 0)",
+        "expected": "60",
+        "actual": "60",
+        "ok": true
+      },
+      {
+        "call": "total_minutes(1, 30)",
+        "expected": "90",
+        "actual": "30",
+        "ok": false
+      },
+      {
+        "call": "total_minutes(2, 5)",
+        "expected": "125",
+        "actual": "115",
+        "ok": false
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/timesheet.py\n+++ b/examples/timesheet.py\n@@ -1,3 +1,3 @@\n def total_minutes(hours, minutes):\n     \"\"\"Convert nonnegative hours and remaining minutes into total minutes.\"\"\"\n-    return hours * 60 - minutes\n+    return hours * 60 + minutes\n",
+        "source": "def total_minutes(hours, minutes):\n    \"\"\"Convert nonnegative hours and remaining minutes into total minutes.\"\"\"\n    return hours * 60 + minutes\n",
+        "results": [
+          {
+            "call": "total_minutes(0, 15)",
+            "expected": "15",
+            "actual": "15",
+            "ok": true
+          },
+          {
+            "call": "total_minutes(1, 0)",
+            "expected": "60",
+            "actual": "60",
+            "ok": true
+          },
+          {
+            "call": "total_minutes(1, 30)",
+            "expected": "90",
+            "actual": "90",
+            "ok": true
+          },
+          {
+            "call": "total_minutes(2, 5)",
+            "expected": "125",
+            "actual": "125",
+            "ok": true
+          }
+        ],
+        "reason": "Fixed the bug in the original function by adding minutes instead of subtracting it."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "total_minutes(24, 0)",
+        "expected": "1440",
+        "actual": "1440",
+        "ok": true
+      },
+      {
+        "call": "total_minutes(0, 0)",
+        "expected": "0",
+        "actual": "0",
+        "ok": true
+      },
+      {
+        "call": "total_minutes(1, 59)",
+        "expected": "119",
+        "actual": "119",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/timesheet.py\n+++ b/examples/timesheet.py\n@@ -1,3 +1,3 @@\n def total_minutes(hours, minutes):\n     \"\"\"Convert nonnegative hours and remaining minutes into total minutes.\"\"\"\n-    return hours * 60 - minutes\n+    return hours * 60 + minutes\n",
+    "goal": "Convert hours and minutes into total minutes.",
+    "diagnosis": "total_minutes(0, 15) returned -15. After the change it returns 15, the expected value. All 3 holdout checks passed.",
+    "ms": 15922
+  },
+  {
+    "id": "median",
+    "title": "Median of a list",
+    "file": "examples/median.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def median(values):\n    \"\"\"Return the median of a nonempty sorted list, averaging the middle pair if necessary.\"\"\"\n    return values[len(values) // 2]\n",
+    "baseline": [
+      {
+        "call": "median([1])",
+        "expected": "1",
+        "actual": "1",
+        "ok": true
+      },
+      {
+        "call": "median([1, 4, 9])",
+        "expected": "4",
+        "actual": "4",
+        "ok": true
+      },
+      {
+        "call": "median([1, 3])",
+        "expected": "2.0",
+        "actual": "3",
+        "ok": false
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/median.py\n+++ b/examples/median.py\n@@ -1,3 +1,7 @@\n def median(values):\n     \"\"\"Return the median of a nonempty sorted list, averaging the middle pair if necessary.\"\"\"\n-    return values[len(values) // 2]\n+    n = len(values)\n+    if n % 2 == 0:\n+        return (values[n // 2 - 1] + values[n // 2]) / 2\n+    else:\n+        return values[n // 2]\n",
+        "source": "def median(values):\n    \"\"\"Return the median of a nonempty sorted list, averaging the middle pair if necessary.\"\"\"\n    n = len(values)\n    if n % 2 == 0:\n        return (values[n // 2 - 1] + values[n // 2]) / 2\n    else:\n        return values[n // 2]\n",
+        "results": [
+          {
+            "call": "median([1])",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+          },
+          {
+            "call": "median([1, 4, 9])",
+            "expected": "4",
+            "actual": "4",
+            "ok": true
+          },
+          {
+            "call": "median([1, 3])",
+            "expected": "2.0",
+            "actual": "2.0",
+            "ok": true
+          }
+        ],
+        "reason": "Fixing the median calculation for even-length lists by averaging the two middle numbers."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "median([0, 1, 3, 7])",
+        "expected": "2.0",
+        "actual": "2.0",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/median.py\n+++ b/examples/median.py\n@@ -1,3 +1,7 @@\n def median(values):\n     \"\"\"Return the median of a nonempty sorted list, averaging the middle pair if necessary.\"\"\"\n-    return values[len(values) // 2]\n+    n = len(values)\n+    if n % 2 == 0:\n+        return (values[n // 2 - 1] + values[n // 2]) / 2\n+    else:\n+        return values[n // 2]\n",
+    "goal": "Average the middle pair when a sorted list has even length.",
+    "diagnosis": "median([1, 3]) returned 3. After the change it returns 2.0, the expected value. All 1 holdout checks passed.",
+    "ms": 19750
+  },
+  {
+    "id": "inventory",
+    "title": "Stock movement",
+    "file": "examples/inventory.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def remaining(stock, units, returned):\n    \"\"\"Add returned units or subtract sold units.\"\"\"\n    if returned:\n        return stock - units\n    return stock + units\n",
+    "baseline": [
+      {
+        "call": "remaining(20, 4, True)",
+        "expected": "24",
+        "actual": "16",
+        "ok": false
+      },
+      {
+        "call": "remaining(20, 4, False)",
+        "expected": "16",
+        "actual": "24",
+        "ok": false
+      },
+      {
+        "call": "remaining(0, 2, True)",
+        "expected": "2",
+        "actual": "-2",
+        "ok": false
+      }
+    ],
+    "steps": [
+      {
+        "label": "Draft blocked",
+        "error": "The function is unchanged. Provide a correction to its logic.",
+        "results": [],
+        "source": "def remaining(stock, units, returned):\n    \"\"\"Add returned units or subtract sold units.\"\"\"\n    if returned:\n        return stock - units\n    return stock + units\n",
+        "diff": ""
+      },
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/inventory.py\n+++ b/examples/inventory.py\n@@ -1,5 +1,5 @@\n def remaining(stock, units, returned):\n     \"\"\"Add returned units or subtract sold units.\"\"\"\n     if returned:\n-        return stock - units\n-    return stock + units\n+        return stock + units\n+    return stock - units\n",
+        "source": "def remaining(stock, units, returned):\n    \"\"\"Add returned units or subtract sold units.\"\"\"\n    if returned:\n        return stock + units\n    return stock - units\n",
+        "results": [
+          {
+            "call": "remaining(20, 4, True)",
+            "expected": "24",
+            "actual": "24",
+            "ok": true
+          },
+          {
+            "call": "remaining(20, 4, False)",
+            "expected": "16",
+            "actual": "16",
+            "ok": true
+          },
+          {
+            "call": "remaining(0, 2, True)",
+            "expected": "2",
+            "actual": "2",
+            "ok": true
+          }
+        ],
+        "reason": "Fixed the logic to add units when returned is True and subtract when False."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "remaining(10, 10, False)",
+        "expected": "0",
+        "actual": "0",
+        "ok": true
+      },
+      {
+        "call": "remaining(4, 0, True)",
+        "expected": "4",
+        "actual": "4",
+        "ok": true
+      },
+      {
+        "call": "remaining(6, 3, False)",
+        "expected": "3",
+        "actual": "3",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/inventory.py\n+++ b/examples/inventory.py\n@@ -1,5 +1,5 @@\n def remaining(stock, units, returned):\n     \"\"\"Add returned units or subtract sold units.\"\"\"\n     if returned:\n-        return stock - units\n-    return stock + units\n+        return stock + units\n+    return stock - units\n",
+    "goal": "A return increases stock. A sale decreases it. Both paths need repair.",
+    "diagnosis": "remaining(20, 4, True) returned 16. After the change it returns 24, the expected value. All 3 holdout checks passed.",
+    "ms": 45141
+  },
+  {
+    "id": "attendance",
+    "title": "Attendance cutoff",
+    "file": "examples/attendance.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def qualifies(score):\n    \"\"\"Require an attendance score of at least 75.\"\"\"\n    return score > 75\n",
+    "baseline": [
+      {
+        "call": "qualifies(74)",
+        "expected": "False",
+        "actual": "False",
+        "ok": true
+      },
+      {
+        "call": "qualifies(75)",
+        "expected": "True",
+        "actual": "False",
+        "ok": false
+      },
+      {
+        "call": "qualifies(76)",
+        "expected": "True",
+        "actual": "True",
+        "ok": true
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/attendance.py\n+++ b/examples/attendance.py\n@@ -1,3 +1,3 @@\n def qualifies(score):\n     \"\"\"Require an attendance score of at least 75.\"\"\"\n-    return score > 75\n+    return score >= 75\n",
+        "source": "def qualifies(score):\n    \"\"\"Require an attendance score of at least 75.\"\"\"\n    return score >= 75\n",
+        "results": [
+          {
+            "call": "qualifies(74)",
+            "expected": "False",
+            "actual": "False",
+            "ok": true
+          },
+          {
+            "call": "qualifies(75)",
+            "expected": "True",
+            "actual": "True",
+            "ok": true
+          },
+          {
+            "call": "qualifies(76)",
+            "expected": "True",
+            "actual": "True",
+            "ok": true
+          }
+        ],
+        "reason": "Changed comparison to handle scores exactly equal to 75."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "qualifies(0)",
+        "expected": "False",
+        "actual": "False",
+        "ok": true
+      },
+      {
+        "call": "qualifies(100)",
+        "expected": "True",
+        "actual": "True",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/attendance.py\n+++ b/examples/attendance.py\n@@ -1,3 +1,3 @@\n def qualifies(score):\n     \"\"\"Require an attendance score of at least 75.\"\"\"\n-    return score > 75\n+    return score >= 75\n",
+    "goal": "A score of exactly 75 should qualify.",
+    "diagnosis": "qualifies(75) returned False. After the change it returns True, the expected value. All 2 holdout checks passed.",
+    "ms": 13844
+  },
+  {
+    "id": "batches",
+    "title": "Full batches",
+    "file": "examples/batches.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def batches(items, size):\n    \"\"\"Count whole batches that fit into the available stock.\"\"\"\n    return items % size\n",
+    "baseline": [
+      {
+        "call": "batches(26, 10)",
+        "expected": "2",
+        "actual": "6",
+        "ok": false
+      },
+      {
+        "call": "batches(5, 5)",
+        "expected": "1",
+        "actual": "0",
+        "ok": false
+      },
+      {
+        "call": "batches(2, 8)",
+        "expected": "0",
+        "actual": "2",
+        "ok": false
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/batches.py\n+++ b/examples/batches.py\n@@ -1,3 +1,3 @@\n def batches(items, size):\n     \"\"\"Count whole batches that fit into the available stock.\"\"\"\n-    return items % size\n+    return items // size\n",
+        "source": "def batches(items, size):\n    \"\"\"Count whole batches that fit into the available stock.\"\"\"\n    return items // size\n",
+        "results": [
+          {
+            "call": "batches(26, 10)",
+            "expected": "2",
+            "actual": "2",
+            "ok": true
+          },
+          {
+            "call": "batches(5, 5)",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+          },
+          {
+            "call": "batches(2, 8)",
+            "expected": "0",
+            "actual": "0",
+            "ok": true
+          }
+        ],
+        "reason": "Fixed the modulo operator to use integer division for correct batch count."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "batches(0, 2)",
+        "expected": "0",
+        "actual": "0",
+        "ok": true
+      },
+      {
+        "call": "batches(44, 7)",
+        "expected": "6",
+        "actual": "6",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/batches.py\n+++ b/examples/batches.py\n@@ -1,3 +1,3 @@\n def batches(items, size):\n     \"\"\"Count whole batches that fit into the available stock.\"\"\"\n-    return items % size\n+    return items // size\n",
+    "goal": "Count complete batches and ignore any remaining items.",
+    "diagnosis": "batches(26, 10) returned 6. After the change it returns 2, the expected value. All 2 holdout checks passed.",
+    "ms": 15437
+  },
+  {
+    "id": "access",
+    "title": "Age eligibility",
+    "file": "examples/access.py",
+    "mode": "generate",
+    "model": "qwen2.5:3b",
+    "source": "def eligible(age):\n    \"\"\"Only admit ages 18 to 65 inclusive.\"\"\"\n    return age > 18\n",
+    "baseline": [
+      {
+        "call": "eligible(17)",
+        "expected": "False",
+        "actual": "False",
+        "ok": true
+      },
+      {
+        "call": "eligible(18)",
+        "expected": "True",
+        "actual": "False",
+        "ok": false
+      },
+      {
+        "call": "eligible(21)",
+        "expected": "True",
+        "actual": "True",
+        "ok": true
+      }
+    ],
+    "steps": [
+      {
+        "label": "Full function",
+        "diff": "--- a/examples/access.py\n+++ b/examples/access.py\n@@ -1,3 +1,3 @@\n def eligible(age):\n     \"\"\"Only admit ages 18 to 65 inclusive.\"\"\"\n-    return age > 18\n+    return 18 <= age <= 65\n",
+        "source": "def eligible(age):\n    \"\"\"Only admit ages 18 to 65 inclusive.\"\"\"\n    return 18 <= age <= 65\n",
+        "results": [
+          {
+            "call": "eligible(17)",
+            "expected": "False",
+            "actual": "False",
+            "ok": true
+          },
+          {
+            "call": "eligible(18)",
+            "expected": "True",
+            "actual": "True",
+            "ok": true
+          },
+          {
+            "call": "eligible(21)",
+            "expected": "True",
+            "actual": "True",
+            "ok": true
+          }
+        ],
+        "reason": "Fixed the condition to include both 18 and 65 inclusive."
+      }
+    ],
+    "status": "verified",
+    "limit": 3,
+    "candidates": null,
+    "holdout": [
+      {
+        "call": "eligible(65)",
+        "expected": "True",
+        "actual": "True",
+        "ok": true
+      },
+      {
+        "call": "eligible(66)",
+        "expected": "False",
+        "actual": "False",
+        "ok": true
+      }
+    ],
+    "patch": "--- a/examples/access.py\n+++ b/examples/access.py\n@@ -1,3 +1,3 @@\n def eligible(age):\n     \"\"\"Only admit ages 18 to 65 inclusive.\"\"\"\n-    return age > 18\n+    return 18 <= age <= 65\n",
+    "goal": "Admit ages 18 through 65 inclusive. Can a one-sided check cover both limits?",
+    "diagnosis": "eligible(18) returned False. After the change it returns True, the expected value. All 2 holdout checks passed.",
+    "ms": 14234
+  }
+]

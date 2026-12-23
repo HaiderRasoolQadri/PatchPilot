@@ -1,0 +1,1012 @@
+[
+  {
+    "id": "tags",
+    "mode": "compare",
+    "sides": [
+      "offline",
+      "generate"
+    ],
+    "offline": {
+      "id": "tags",
+      "title": "Tag counter",
+      "file": "examples/tags.py",
+      "mode": "offline",
+      "model": null,
+      "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n",
+      "provider": "offline",
+      "baseline": [
+        {
+          "call": "count_tags(['Python', ' sql ', 'PYTHON', ''])",
+          "expected": "{'python': 2, 'sql': 1}",
+          "actual": "{'python': -2, 'sql': -1}",
+          "ok": false
+        },
+        {
+          "call": "count_tags([])",
+          "expected": "{}",
+          "actual": "{}",
+          "ok": true
+        },
+        {
+          "call": "count_tags(['  ', 'news', 'News '])",
+          "expected": "{'news': 2}",
+          "actual": "{'news': -2}",
+          "ok": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "L5:27  lower → upper",
+          "diff": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n-        tag = raw.strip().lower()\n+        tag = raw.strip().upper()\n         if not tag:\n             continue\n         counts[tag] = counts.get(tag, 0) - 1\n     return counts\n",
+          "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().upper()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n",
+          "results": [
+            {
+              "call": "count_tags(['Python', ' sql ', 'PYTHON', ''])",
+              "expected": "{'python': 2, 'sql': 1}",
+              "actual": "{'PYTHON': -2, 'SQL': -1}",
+              "ok": false
+            },
+            {
+              "call": "count_tags([])",
+              "expected": "{}",
+              "actual": "{}",
+              "ok": true
+            },
+            {
+              "call": "count_tags(['  ', 'news', 'News '])",
+              "expected": "{'news': 2}",
+              "actual": "{'NEWS': -2}",
+              "ok": false
+            }
+          ]
+        },
+        {
+          "label": "L8:42  - → +",
+          "diff": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n",
+          "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) + 1\n    return counts\n",
+          "results": [
+            {
+              "call": "count_tags(['Python', ' sql ', 'PYTHON', ''])",
+              "expected": "{'python': 2, 'sql': 1}",
+              "actual": "{'python': 2, 'sql': 1}",
+              "ok": true
+            },
+            {
+              "call": "count_tags([])",
+              "expected": "{}",
+              "actual": "{}",
+              "ok": true
+            },
+            {
+              "call": "count_tags(['  ', 'news', 'News '])",
+              "expected": "{'news': 2}",
+              "actual": "{'news': 2}",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "status": "verified",
+      "limit": 3,
+      "candidates": 3,
+      "holdout": [
+        {
+          "call": "count_tags(['Été', ' été ', 'API'])",
+          "expected": "{'été': 2, 'api': 1}",
+          "actual": "{'été': 2, 'api': 1}",
+          "ok": true
+        },
+        {
+          "call": "count_tags([' ', ''])",
+          "expected": "{}",
+          "actual": "{}",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n",
+      "diagnosis": "count_tags(['Python', ' sql ', 'PYTHON', '']) returned {'python': -2, 'sql': -1}. After the change it returns {'python': 2, 'sql': 1}, the expected value. All 2 holdout checks passed.",
+      "ms": 359
+    },
+    "generate": {
+      "id": "tags",
+      "title": "Tag counter",
+      "file": "examples/tags.py",
+      "mode": "generate",
+      "model": "qwen2.5:3b",
+      "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n",
+      "provider": "ollama",
+      "baseline": [
+        {
+          "call": "count_tags(['Python', ' sql ', 'PYTHON', ''])",
+          "expected": "{'python': 2, 'sql': 1}",
+          "actual": "{'python': -2, 'sql': -1}",
+          "ok": false
+        },
+        {
+          "call": "count_tags([])",
+          "expected": "{}",
+          "actual": "{}",
+          "ok": true
+        },
+        {
+          "call": "count_tags(['  ', 'news', 'News '])",
+          "expected": "{'news': 2}",
+          "actual": "{'news': -2}",
+          "ok": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "Draft blocked",
+          "error": "The function is unchanged. Provide a correction to its logic.",
+          "results": [],
+          "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) - 1\n    return counts\n",
+          "diff": ""
+        },
+        {
+          "label": "Full function",
+          "diff": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n",
+          "source": "def count_tags(tags):\n    \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n    counts = {}\n    for raw in tags:\n        tag = raw.strip().lower()\n        if not tag:\n            continue\n        counts[tag] = counts.get(tag, 0) + 1\n    return counts\n",
+          "results": [
+            {
+              "call": "count_tags(['Python', ' sql ', 'PYTHON', ''])",
+              "expected": "{'python': 2, 'sql': 1}",
+              "actual": "{'python': 2, 'sql': 1}",
+              "ok": true
+            },
+            {
+              "call": "count_tags([])",
+              "expected": "{}",
+              "actual": "{}",
+              "ok": true
+            },
+            {
+              "call": "count_tags(['  ', 'news', 'News '])",
+              "expected": "{'news': 2}",
+              "actual": "{'news': 2}",
+              "ok": true
+            }
+          ],
+          "reason": "Decremented the count instead of incrementing it."
+        }
+      ],
+      "status": "verified",
+      "limit": 2,
+      "candidates": null,
+      "holdout": [
+        {
+          "call": "count_tags(['Été', ' été ', 'API'])",
+          "expected": "{'été': 2, 'api': 1}",
+          "actual": "{'été': 2, 'api': 1}",
+          "ok": true
+        },
+        {
+          "call": "count_tags([' ', ''])",
+          "expected": "{}",
+          "actual": "{}",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/tags.py\n+++ b/examples/tags.py\n@@ -1,9 +1,9 @@\n def count_tags(tags):\n     \"\"\"Count nonblank tags, ignoring case and surrounding whitespace.\"\"\"\n     counts = {}\n     for raw in tags:\n         tag = raw.strip().lower()\n         if not tag:\n             continue\n-        counts[tag] = counts.get(tag, 0) - 1\n+        counts[tag] = counts.get(tag, 0) + 1\n     return counts\n",
+      "goal": "Trim each tag, convert it to lowercase, skip empty tags and count each occurrence.",
+      "diagnosis": "count_tags(['Python', ' sql ', 'PYTHON', '']) returned {'python': -2, 'sql': -1}. After the change it returns {'python': 2, 'sql': 1}, the expected value. All 2 holdout checks passed.",
+      "ms": 76609
+    },
+    "model": "qwen2.5:3b",
+    "error": null,
+    "errors": {}
+  },
+  {
+    "id": "slug",
+    "mode": "compare",
+    "sides": [
+      "offline",
+      "generate"
+    ],
+    "offline": {
+      "id": "slug",
+      "title": "URL slug",
+      "file": "examples/slug.py",
+      "mode": "offline",
+      "model": null,
+      "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).upper()\n",
+      "provider": "offline",
+      "baseline": [
+        {
+          "call": "make_slug('  Hello   World ')",
+          "expected": "'hello-world'",
+          "actual": "'HELLO-WORLD'",
+          "ok": false
+        },
+        {
+          "call": "make_slug('A B')",
+          "expected": "'a-b'",
+          "actual": "'A-B'",
+          "ok": false
+        },
+        {
+          "call": "make_slug('')",
+          "expected": "''",
+          "actual": "''",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "L4:28  upper → lower",
+          "diff": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n",
+          "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).lower()\n",
+          "results": [
+            {
+              "call": "make_slug('  Hello   World ')",
+              "expected": "'hello-world'",
+              "actual": "'hello-world'",
+              "ok": true
+            },
+            {
+              "call": "make_slug('A B')",
+              "expected": "'a-b'",
+              "actual": "'a-b'",
+              "ok": true
+            },
+            {
+              "call": "make_slug('')",
+              "expected": "''",
+              "actual": "''",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "status": "verified",
+      "limit": 3,
+      "candidates": 1,
+      "holdout": [
+        {
+          "call": "make_slug('Café\\tMenu')",
+          "expected": "'café-menu'",
+          "actual": "'café-menu'",
+          "ok": true
+        },
+        {
+          "call": "make_slug('API  V2')",
+          "expected": "'api-v2'",
+          "actual": "'api-v2'",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n",
+      "diagnosis": "make_slug('  Hello   World ') returned 'HELLO-WORLD'. After the change it returns 'hello-world', the expected value. All 2 holdout checks passed.",
+      "ms": 266
+    },
+    "generate": {
+      "id": "slug",
+      "title": "URL slug",
+      "file": "examples/slug.py",
+      "mode": "generate",
+      "model": "qwen2.5:3b",
+      "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).upper()\n",
+      "provider": "ollama",
+      "baseline": [
+        {
+          "call": "make_slug('  Hello   World ')",
+          "expected": "'hello-world'",
+          "actual": "'HELLO-WORLD'",
+          "ok": false
+        },
+        {
+          "call": "make_slug('A B')",
+          "expected": "'a-b'",
+          "actual": "'A-B'",
+          "ok": false
+        },
+        {
+          "call": "make_slug('')",
+          "expected": "''",
+          "actual": "''",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "Full function",
+          "diff": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n",
+          "source": "def make_slug(title: str) -> str:\n    \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n    words = title.strip().split()\n    return \"-\".join(words).lower()\n",
+          "results": [
+            {
+              "call": "make_slug('  Hello   World ')",
+              "expected": "'hello-world'",
+              "actual": "'hello-world'",
+              "ok": true
+            },
+            {
+              "call": "make_slug('A B')",
+              "expected": "'a-b'",
+              "actual": "'a-b'",
+              "ok": true
+            },
+            {
+              "call": "make_slug('')",
+              "expected": "''",
+              "actual": "''",
+              "ok": true
+            }
+          ],
+          "reason": "Fixed the join method to use lowercase letters instead of uppercase."
+        }
+      ],
+      "status": "verified",
+      "limit": 2,
+      "candidates": null,
+      "holdout": [
+        {
+          "call": "make_slug('Café\\tMenu')",
+          "expected": "'café-menu'",
+          "actual": "'café-menu'",
+          "ok": true
+        },
+        {
+          "call": "make_slug('API  V2')",
+          "expected": "'api-v2'",
+          "actual": "'api-v2'",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/slug.py\n+++ b/examples/slug.py\n@@ -1,4 +1,4 @@\n def make_slug(title: str) -> str:\n     \"\"\"Turn whitespace-separated words into a lowercase URL slug.\"\"\"\n     words = title.strip().split()\n-    return \"-\".join(words).upper()\n+    return \"-\".join(words).lower()\n",
+      "goal": "Join words with one hyphen, removing extra whitespace and using lowercase letters.",
+      "diagnosis": "make_slug('  Hello   World ') returned 'HELLO-WORLD'. After the change it returns 'hello-world', the expected value. All 2 holdout checks passed.",
+      "ms": 19500
+    },
+    "model": "qwen2.5:3b",
+    "error": null,
+    "errors": {}
+  },
+  {
+    "id": "contacts",
+    "mode": "compare",
+    "sides": [
+      "offline",
+      "generate"
+    ],
+    "offline": {
+      "id": "contacts",
+      "title": "Contact list",
+      "file": "examples/contacts.py",
+      "mode": "offline",
+      "model": null,
+      "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().upper()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n",
+      "provider": "offline",
+      "baseline": [
+        {
+          "call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])",
+          "expected": "['a@example.org']",
+          "actual": "['A@EXAMPLE.ORG']",
+          "ok": false
+        },
+        {
+          "call": "contact_emails([{'active': True}, {}])",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        },
+        {
+          "call": "contact_emails([])",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "L7:52  upper → lower",
+          "diff": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n",
+          "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().lower()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n",
+          "results": [
+            {
+              "call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])",
+              "expected": "['a@example.org']",
+              "actual": "['a@example.org']",
+              "ok": true
+            },
+            {
+              "call": "contact_emails([{'active': True}, {}])",
+              "expected": "[]",
+              "actual": "[]",
+              "ok": true
+            },
+            {
+              "call": "contact_emails([])",
+              "expected": "[]",
+              "actual": "[]",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "status": "verified",
+      "limit": 3,
+      "candidates": 3,
+      "holdout": [
+        {
+          "call": "contact_emails([{'active': True, 'email': ' b@x.io'}, {'active': True, 'email': 'A@X.IO'}, {'active': True, 'email': 'B@x.io'}])",
+          "expected": "['b@x.io', 'a@x.io']",
+          "actual": "['b@x.io', 'a@x.io']",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n",
+      "diagnosis": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}]) returned ['A@EXAMPLE.ORG']. After the change it returns ['a@example.org'], the expected value. All 1 holdout checks passed.",
+      "ms": 266
+    },
+    "generate": {
+      "id": "contacts",
+      "title": "Contact list",
+      "file": "examples/contacts.py",
+      "mode": "generate",
+      "model": "qwen2.5:3b",
+      "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().upper()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n",
+      "provider": "ollama",
+      "baseline": [
+        {
+          "call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])",
+          "expected": "['a@example.org']",
+          "actual": "['A@EXAMPLE.ORG']",
+          "ok": false
+        },
+        {
+          "call": "contact_emails([{'active': True}, {}])",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        },
+        {
+          "call": "contact_emails([])",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "Full function",
+          "diff": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n",
+          "source": "def contact_emails(contacts):\n    \"\"\"List unique, active email addresses in their original order.\"\"\"\n    emails = []\n    for contact in contacts:\n        if not contact.get(\"active\", False):\n            continue\n        address = contact.get(\"email\", \"\").strip().lower()\n        if address and address not in emails:\n            emails.append(address)\n    return emails\n",
+          "results": [
+            {
+              "call": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}])",
+              "expected": "['a@example.org']",
+              "actual": "['a@example.org']",
+              "ok": true
+            },
+            {
+              "call": "contact_emails([{'active': True}, {}])",
+              "expected": "[]",
+              "actual": "[]",
+              "ok": true
+            },
+            {
+              "call": "contact_emails([])",
+              "expected": "[]",
+              "actual": "[]",
+              "ok": true
+            }
+          ],
+          "reason": "Changed email address to lowercase to match requirement of returning trimmed and lowercase addresses."
+        }
+      ],
+      "status": "verified",
+      "limit": 2,
+      "candidates": null,
+      "holdout": [
+        {
+          "call": "contact_emails([{'active': True, 'email': ' b@x.io'}, {'active': True, 'email': 'A@X.IO'}, {'active': True, 'email': 'B@x.io'}])",
+          "expected": "['b@x.io', 'a@x.io']",
+          "actual": "['b@x.io', 'a@x.io']",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/contacts.py\n+++ b/examples/contacts.py\n@@ -1,10 +1,10 @@\n def contact_emails(contacts):\n     \"\"\"List unique, active email addresses in their original order.\"\"\"\n     emails = []\n     for contact in contacts:\n         if not contact.get(\"active\", False):\n             continue\n-        address = contact.get(\"email\", \"\").strip().upper()\n+        address = contact.get(\"email\", \"\").strip().lower()\n         if address and address not in emails:\n             emails.append(address)\n     return emails\n",
+      "goal": "Return each active email once, trimmed and lowercase, in order of first appearance.",
+      "diagnosis": "contact_emails([{'active': True, 'email': 'A@Example.org '}, {'active': True, 'email': 'a@example.org'}, {'active': False, 'email': 'skip@example.org'}]) returned ['A@EXAMPLE.ORG']. After the change it returns ['a@example.org'], the expected value. All 1 holdout checks passed.",
+      "ms": 29672
+    },
+    "model": "qwen2.5:3b",
+    "error": null,
+    "errors": {}
+  },
+  {
+    "id": "restock",
+    "mode": "compare",
+    "sides": [
+      "offline",
+      "generate"
+    ],
+    "offline": {
+      "id": "restock",
+      "title": "Reorder list",
+      "file": "examples/restock.py",
+      "mode": "offline",
+      "model": null,
+      "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity < threshold:\n            pending.append(sku)\n    return sorted(pending)\n",
+      "provider": "offline",
+      "baseline": [
+        {
+          "call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)",
+          "expected": "['paper', 'pens']",
+          "actual": "['paper']",
+          "ok": false
+        },
+        {
+          "call": "restock_list({}, 1)",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        },
+        {
+          "call": "restock_list({'blue': 0, 'amber': 0}, 0)",
+          "expected": "['amber', 'blue']",
+          "actual": "[]",
+          "ok": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "L5:21  < → <=",
+          "diff": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity < threshold:\n+        if quantity <= threshold:\n             pending.append(sku)\n     return sorted(pending)\n",
+          "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity <= threshold:\n            pending.append(sku)\n    return sorted(pending)\n",
+          "results": [
+            {
+              "call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)",
+              "expected": "['paper', 'pens']",
+              "actual": "['paper', 'pens']",
+              "ok": true
+            },
+            {
+              "call": "restock_list({}, 1)",
+              "expected": "[]",
+              "actual": "[]",
+              "ok": true
+            },
+            {
+              "call": "restock_list({'blue': 0, 'amber': 0}, 0)",
+              "expected": "['amber', 'blue']",
+              "actual": "['amber', 'blue']",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "status": "verified",
+      "limit": 3,
+      "candidates": 3,
+      "holdout": [
+        {
+          "call": "restock_list({'C': 7, 'B': 1, 'A': 2}, 2)",
+          "expected": "['A', 'B']",
+          "actual": "['A', 'B']",
+          "ok": true
+        },
+        {
+          "call": "restock_list({'C': 9}, 0)",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity < threshold:\n+        if quantity <= threshold:\n             pending.append(sku)\n     return sorted(pending)\n",
+      "diagnosis": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5) returned ['paper']. After the change it returns ['paper', 'pens'], the expected value. All 2 holdout checks passed.",
+      "ms": 297
+    },
+    "generate": {
+      "id": "restock",
+      "title": "Reorder list",
+      "file": "examples/restock.py",
+      "mode": "generate",
+      "model": "qwen2.5:3b",
+      "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity < threshold:\n            pending.append(sku)\n    return sorted(pending)\n",
+      "provider": "ollama",
+      "baseline": [
+        {
+          "call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)",
+          "expected": "['paper', 'pens']",
+          "actual": "['paper']",
+          "ok": false
+        },
+        {
+          "call": "restock_list({}, 1)",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        },
+        {
+          "call": "restock_list({'blue': 0, 'amber': 0}, 0)",
+          "expected": "['amber', 'blue']",
+          "actual": "[]",
+          "ok": false
+        }
+      ],
+      "steps": [
+        {
+          "label": "Full function",
+          "diff": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity < threshold:\n+        if quantity <= threshold:\n             pending.append(sku)\n     return sorted(pending)\n",
+          "source": "def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n    \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n    pending = []\n    for sku, quantity in stock.items():\n        if quantity <= threshold:\n            pending.append(sku)\n    return sorted(pending)\n",
+          "results": [
+            {
+              "call": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5)",
+              "expected": "['paper', 'pens']",
+              "actual": "['paper', 'pens']",
+              "ok": true
+            },
+            {
+              "call": "restock_list({}, 1)",
+              "expected": "[]",
+              "actual": "[]",
+              "ok": true
+            },
+            {
+              "call": "restock_list({'blue': 0, 'amber': 0}, 0)",
+              "expected": "['amber', 'blue']",
+              "actual": "['amber', 'blue']",
+              "ok": true
+            }
+          ],
+          "reason": "Changed comparison operator to <= for products at or below the reorder point."
+        }
+      ],
+      "status": "verified",
+      "limit": 2,
+      "candidates": null,
+      "holdout": [
+        {
+          "call": "restock_list({'C': 7, 'B': 1, 'A': 2}, 2)",
+          "expected": "['A', 'B']",
+          "actual": "['A', 'B']",
+          "ok": true
+        },
+        {
+          "call": "restock_list({'C': 9}, 0)",
+          "expected": "[]",
+          "actual": "[]",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/restock.py\n+++ b/examples/restock.py\n@@ -1,7 +1,7 @@\n def restock_list(stock: dict[str, int], threshold: int) -> list[str]:\n     \"\"\"Sort the product codes that have reached or fallen below the reorder point.\"\"\"\n     pending = []\n     for sku, quantity in stock.items():\n-        if quantity < threshold:\n+        if quantity <= threshold:\n             pending.append(sku)\n     return sorted(pending)\n",
+      "goal": "Sort the product codes at or below the reorder point.",
+      "diagnosis": "restock_list({'pens': 5, 'paper': 4, 'pads': 6}, 5) returned ['paper']. After the change it returns ['paper', 'pens'], the expected value. All 2 holdout checks passed.",
+      "ms": 25609
+    },
+    "model": "qwen2.5:3b",
+    "error": null,
+    "errors": {}
+  },
+  {
+    "id": "queue",
+    "mode": "compare",
+    "sides": [
+      "offline",
+      "generate"
+    ],
+    "offline": {
+      "id": "queue",
+      "title": "Ticket queue",
+      "file": "examples/queue.py",
+      "mode": "offline",
+      "model": null,
+      "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index < len(tickets):\n        ticket = tickets[index]\n        if ticket.get(\"status\", \"\") != \"open\":\n            return ticket.get(\"id\")\n        index += 1\n    return None\n",
+      "provider": "offline",
+      "baseline": [
+        {
+          "call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])",
+          "expected": "8",
+          "actual": "1",
+          "ok": false
+        },
+        {
+          "call": "first_open([{'id': 0, 'status': 'open'}])",
+          "expected": "0",
+          "actual": "None",
+          "ok": false
+        },
+        {
+          "call": "first_open([])",
+          "expected": "None",
+          "actual": "None",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "L6:37  != → ==",
+          "diff": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,9 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index < len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n+        if ticket.get(\"status\", \"\") == \"open\":\n             return ticket.get(\"id\")\n         index += 1\n     return None\n",
+          "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index < len(tickets):\n        ticket = tickets[index]\n        if ticket.get(\"status\", \"\") == \"open\":\n            return ticket.get(\"id\")\n        index += 1\n    return None\n",
+          "results": [
+            {
+              "call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])",
+              "expected": "8",
+              "actual": "8",
+              "ok": true
+            },
+            {
+              "call": "first_open([{'id': 0, 'status': 'open'}])",
+              "expected": "0",
+              "actual": "0",
+              "ok": true
+            },
+            {
+              "call": "first_open([])",
+              "expected": "None",
+              "actual": "None",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "status": "verified",
+      "limit": 3,
+      "candidates": 12,
+      "holdout": [
+        {
+          "call": "first_open([{}, {'id': 7, 'status': 'pending'}])",
+          "expected": "None",
+          "actual": "None",
+          "ok": true
+        },
+        {
+          "call": "first_open([{'id': 41, 'status': 'open'}, {'id': 4, 'status': 'open'}])",
+          "expected": "41",
+          "actual": "41",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,9 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index < len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n+        if ticket.get(\"status\", \"\") == \"open\":\n             return ticket.get(\"id\")\n         index += 1\n     return None\n",
+      "diagnosis": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}]) returned 1. After the change it returns 8, the expected value. All 2 holdout checks passed.",
+      "ms": 281
+    },
+    "generate": {
+      "id": "queue",
+      "title": "Ticket queue",
+      "file": "examples/queue.py",
+      "mode": "generate",
+      "model": "qwen2.5:3b",
+      "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index < len(tickets):\n        ticket = tickets[index]\n        if ticket.get(\"status\", \"\") != \"open\":\n            return ticket.get(\"id\")\n        index += 1\n    return None\n",
+      "provider": "ollama",
+      "baseline": [
+        {
+          "call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])",
+          "expected": "8",
+          "actual": "1",
+          "ok": false
+        },
+        {
+          "call": "first_open([{'id': 0, 'status': 'open'}])",
+          "expected": "0",
+          "actual": "None",
+          "ok": false
+        },
+        {
+          "call": "first_open([])",
+          "expected": "None",
+          "actual": "None",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "Full function",
+          "diff": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,10 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index < len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n-            return ticket.get(\"id\")\n-        index += 1\n+        if ticket.get('status', '') != 'open':\n+            index += 1\n+        else:\n+            return ticket.get('id')\n     return None\n",
+          "source": "def first_open(tickets):\n    \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n    index = 0\n    while index < len(tickets):\n        ticket = tickets[index]\n        if ticket.get('status', '') != 'open':\n            index += 1\n        else:\n            return ticket.get('id')\n    return None\n",
+          "results": [
+            {
+              "call": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}])",
+              "expected": "8",
+              "actual": "8",
+              "ok": true
+            },
+            {
+              "call": "first_open([{'id': 0, 'status': 'open'}])",
+              "expected": "0",
+              "actual": "0",
+              "ok": true
+            },
+            {
+              "call": "first_open([])",
+              "expected": "None",
+              "actual": "None",
+              "ok": true
+            }
+          ],
+          "reason": "Moved index increment inside the if condition to ensure the loop progresses when a non-open ticket is found."
+        }
+      ],
+      "status": "verified",
+      "limit": 2,
+      "candidates": null,
+      "holdout": [
+        {
+          "call": "first_open([{}, {'id': 7, 'status': 'pending'}])",
+          "expected": "None",
+          "actual": "None",
+          "ok": true
+        },
+        {
+          "call": "first_open([{'id': 41, 'status': 'open'}, {'id': 4, 'status': 'open'}])",
+          "expected": "41",
+          "actual": "41",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/queue.py\n+++ b/examples/queue.py\n@@ -1,9 +1,10 @@\n def first_open(tickets):\n     \"\"\"Find the first ticket whose status is open. Return None if none are open.\"\"\"\n     index = 0\n     while index < len(tickets):\n         ticket = tickets[index]\n-        if ticket.get(\"status\", \"\") != \"open\":\n-            return ticket.get(\"id\")\n-        index += 1\n+        if ticket.get('status', '') != 'open':\n+            index += 1\n+        else:\n+            return ticket.get('id')\n     return None\n",
+      "goal": "Return the first open ticket ID, or None when no open ticket exists.",
+      "diagnosis": "first_open([{'id': 1, 'status': 'closed'}, {'id': 8, 'status': 'open'}]) returned 1. After the change it returns 8, the expected value. All 2 holdout checks passed.",
+      "ms": 27734
+    },
+    "model": "qwen2.5:3b",
+    "error": null,
+    "errors": {}
+  },
+  {
+    "id": "orders",
+    "mode": "compare",
+    "sides": [
+      "offline",
+      "generate"
+    ],
+    "offline": {
+      "id": "orders",
+      "title": "Order summary",
+      "file": "examples/orders.py",
+      "mode": "offline",
+      "model": null,
+      "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region == selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity <= 0 or price < 0 or discount < 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n",
+      "provider": "offline",
+      "baseline": [
+        {
+          "call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')",
+          "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}",
+          "actual": "{'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}",
+          "ok": false
+        },
+        {
+          "call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')",
+          "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 3, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "ok": false
+        },
+        {
+          "call": "summarize_orders([], 'East')",
+          "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "L22:39  == → !=",
+          "diff": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity <= 0 or price < 0 or discount < 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n",
+          "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region != selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity <= 0 or price < 0 or discount < 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n",
+          "results": [
+            {
+              "call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')",
+              "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}",
+              "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}",
+              "ok": true
+            },
+            {
+              "call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')",
+              "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "ok": true
+            },
+            {
+              "call": "summarize_orders([], 'East')",
+              "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "ok": true
+            }
+          ]
+        }
+      ],
+      "status": "verified",
+      "limit": 3,
+      "candidates": 12,
+      "holdout": [
+        {
+          "call": "summarize_orders([{'sku': 'c', 'qty': 2, 'unit_cents': 50, 'discount_cents': 100, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 1, 'unit_cents': 40, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'A', 'qty': 1, 'unit_cents': 10, 'discount_cents': 11, 'region': 'West', 'status': 'shipped'}, {}], 'WEST')",
+          "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}",
+          "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}",
+          "ok": true
+        },
+        {
+          "call": "summarize_orders([{'sku': 'a', 'qty': 1, 'unit_cents': 0, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 2, 'unit_cents': 70, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], '')",
+          "expected": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "actual": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity <= 0 or price < 0 or discount < 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n",
+      "diagnosis": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ') returned {'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}. After the change it returns {'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}, the expected value. All 2 holdout checks passed.",
+      "ms": 454
+    },
+    "generate": {
+      "id": "orders",
+      "title": "Order summary",
+      "file": "examples/orders.py",
+      "mode": "generate",
+      "model": "qwen2.5:3b",
+      "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region == selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity <= 0 or price < 0 or discount < 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n",
+      "provider": "ollama",
+      "baseline": [
+        {
+          "call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')",
+          "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}",
+          "actual": "{'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}",
+          "ok": false
+        },
+        {
+          "call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')",
+          "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 3, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "ok": false
+        },
+        {
+          "call": "summarize_orders([], 'East')",
+          "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "label": "Focused edit",
+          "diff": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity <= 0 or price < 0 or discount < 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n",
+          "source": "def summarize_orders(rows: list[dict], region: str) -> dict:\n    \"\"\"Summarize shipped order lines for one region.\n\n    Each line may contain a region, status, product code, quantity, unit price\n    in cents and optional discount in cents for the entire line. Missing regions\n    and statuses are ignored. A missing discount means zero. Reject invalid\n    prices, quantities, discounts and product codes in matching shipped lines.\n\n    Group by normalized product code, preserving first-seen order. Keep the\n    number of rejected lines separate from the number of ignored lines.\n    \"\"\"\n    selected = region.strip().lower()\n    by_product = {}\n    accepted = 0\n    ignored = 0\n    rejected = 0\n    units = 0\n    net_cents = 0\n    for row in rows:\n        row_region = row.get(\"region\", \"\").strip().lower()\n        status = row.get(\"status\", \"\").strip().lower()\n        if not selected or row_region != selected or status != \"shipped\":\n            ignored += 1\n            continue\n\n        code = row.get(\"sku\", \"\").strip().upper()\n        quantity = row.get(\"qty\", 0)\n        price = row.get(\"unit_cents\", -1)\n        discount = row.get(\"discount_cents\", 0)\n        if not code or quantity <= 0 or price < 0 or discount < 0:\n            rejected += 1\n            continue\n\n        gross = quantity * price\n        if discount > gross:\n            rejected += 1\n            continue\n\n        line_total = gross - discount\n        previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n        by_product[code] = {\n            \"units\": previous[\"units\"] + quantity,\n            \"net_cents\": previous[\"net_cents\"] + line_total,\n        }\n        accepted += 1\n        units += quantity\n        net_cents += line_total\n\n    products = []\n    for code, totals in by_product.items():\n        products.append({\n            \"sku\": code,\n            \"units\": totals[\"units\"],\n            \"net_cents\": totals[\"net_cents\"],\n        })\n\n    return {\n        \"region\": selected,\n        \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n        \"units\": units,\n        \"net_cents\": net_cents,\n        \"products\": products,\n    }\n",
+          "results": [
+            {
+              "call": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ')",
+              "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}",
+              "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}",
+              "ok": true
+            },
+            {
+              "call": "summarize_orders([{'sku': 'no', 'qty': 3, 'unit_cents': 50, 'discount_cents': 0, 'region': 'West', 'status': 'packed'}, {'sku': '', 'qty': 1, 'unit_cents': 10, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 0, 'unit_cents': 5, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], 'west')",
+              "expected": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "actual": "{'region': 'west', 'lines': {'accepted': 0, 'ignored': 1, 'rejected': 2}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "ok": true
+            },
+            {
+              "call": "summarize_orders([], 'East')",
+              "expected": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "actual": "{'region': 'east', 'lines': {'accepted': 0, 'ignored': 0, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+              "ok": true
+            }
+          ],
+          "reason": "Fix the condition to correctly ignore lines that are not in the selected region or not in the 'shipped' status."
+        }
+      ],
+      "status": "verified",
+      "limit": 2,
+      "candidates": null,
+      "holdout": [
+        {
+          "call": "summarize_orders([{'sku': 'c', 'qty': 2, 'unit_cents': 50, 'discount_cents': 100, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 1, 'unit_cents': 40, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'A', 'qty': 1, 'unit_cents': 10, 'discount_cents': 11, 'region': 'West', 'status': 'shipped'}, {}], 'WEST')",
+          "expected": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}",
+          "actual": "{'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 1}, 'units': 3, 'net_cents': 40, 'products': [{'sku': 'C', 'units': 2, 'net_cents': 0}, {'sku': 'B', 'units': 1, 'net_cents': 40}]}",
+          "ok": true
+        },
+        {
+          "call": "summarize_orders([{'sku': 'a', 'qty': 1, 'unit_cents': 0, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'B', 'qty': 2, 'unit_cents': 70, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}], '')",
+          "expected": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "actual": "{'region': '', 'lines': {'accepted': 0, 'ignored': 2, 'rejected': 0}, 'units': 0, 'net_cents': 0, 'products': []}",
+          "ok": true
+        }
+      ],
+      "patch": "--- a/examples/orders.py\n+++ b/examples/orders.py\n@@ -1,63 +1,63 @@\n def summarize_orders(rows: list[dict], region: str) -> dict:\n     \"\"\"Summarize shipped order lines for one region.\n \n     Each line may contain a region, status, product code, quantity, unit price\n     in cents and optional discount in cents for the entire line. Missing regions\n     and statuses are ignored. A missing discount means zero. Reject invalid\n     prices, quantities, discounts and product codes in matching shipped lines.\n \n     Group by normalized product code, preserving first-seen order. Keep the\n     number of rejected lines separate from the number of ignored lines.\n     \"\"\"\n     selected = region.strip().lower()\n     by_product = {}\n     accepted = 0\n     ignored = 0\n     rejected = 0\n     units = 0\n     net_cents = 0\n     for row in rows:\n         row_region = row.get(\"region\", \"\").strip().lower()\n         status = row.get(\"status\", \"\").strip().lower()\n-        if not selected or row_region == selected or status != \"shipped\":\n+        if not selected or row_region != selected or status != \"shipped\":\n             ignored += 1\n             continue\n \n         code = row.get(\"sku\", \"\").strip().upper()\n         quantity = row.get(\"qty\", 0)\n         price = row.get(\"unit_cents\", -1)\n         discount = row.get(\"discount_cents\", 0)\n         if not code or quantity <= 0 or price < 0 or discount < 0:\n             rejected += 1\n             continue\n \n         gross = quantity * price\n         if discount > gross:\n             rejected += 1\n             continue\n \n         line_total = gross - discount\n         previous = by_product.get(code, {\"units\": 0, \"net_cents\": 0})\n         by_product[code] = {\n             \"units\": previous[\"units\"] + quantity,\n             \"net_cents\": previous[\"net_cents\"] + line_total,\n         }\n         accepted += 1\n         units += quantity\n         net_cents += line_total\n \n     products = []\n     for code, totals in by_product.items():\n         products.append({\n             \"sku\": code,\n             \"units\": totals[\"units\"],\n             \"net_cents\": totals[\"net_cents\"],\n         })\n \n     return {\n         \"region\": selected,\n         \"lines\": {\"accepted\": accepted, \"ignored\": ignored, \"rejected\": rejected},\n         \"units\": units,\n         \"net_cents\": net_cents,\n         \"products\": products,\n     }\n",
+      "goal": "Aggregate shipped lines for the selected region only. Preserve per-product totals and line counts.",
+      "diagnosis": "summarize_orders([{'sku': ' abc ', 'qty': 2, 'unit_cents': 125, 'discount_cents': 50, 'region': 'West', 'status': 'shipped'}, {'sku': 'ABC', 'qty': 1, 'unit_cents': 75, 'discount_cents': 0, 'region': 'West', 'status': 'shipped'}, {'sku': 'X', 'qty': 1, 'unit_cents': 80, 'discount_cents': 0, 'region': 'east', 'status': 'shipped'}], ' West ') returned {'region': 'west', 'lines': {'accepted': 1, 'ignored': 2, 'rejected': 0}, 'units': 1, 'net_cents': 80, 'products': [{'sku': 'X', 'units': 1, 'net_cents': 80}]}. After the change it returns {'region': 'west', 'lines': {'accepted': 2, 'ignored': 1, 'rejected': 0}, 'units': 3, 'net_cents': 275, 'products': [{'sku': 'ABC', 'units': 3, 'net_cents': 275}]}, the expected value. All 2 holdout checks passed.",
+      "ms": 97125
+    },
+    "model": "qwen2.5:3b",
+    "error": null,
+    "errors": {}
+  }
+]
