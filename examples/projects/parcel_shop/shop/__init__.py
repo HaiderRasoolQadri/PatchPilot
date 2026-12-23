@@ -1,0 +1,1 @@
+"""Parcel Shop checkout rules."""
