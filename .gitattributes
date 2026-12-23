@@ -1,0 +1,5 @@
+# Keep demo source bytes stable across Windows, macOS and Linux checkouts.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+docs/reports/** linguist-generated=true

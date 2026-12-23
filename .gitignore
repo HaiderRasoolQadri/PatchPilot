@@ -1,0 +1,43 @@
+# Credentials and local settings
+.env
+.env.*
+!/.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Review history, project copies, recovery data and local diagnostics
+.patchpilot/
+workspace/
+.local-backups/
+.local-temp/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.log
+environment_report.md
+
+# Local documents, exports and packages
+dist/
+PatchPilot-Handbook*
+*.zip
+*.patch
+/*.html
+/*.json
+
+# Python and developer tools
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
